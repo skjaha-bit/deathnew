@@ -14,5 +14,13 @@ class FuneralServiceTypeController extends Controller
 
     protected string $viewPrefix = 'aftermyday::admin.funeral-service-types.index';
 
+    protected array $extraFields = [
+        'name_is' => ['nullable', 'string', 'max:255'],
+    ];
+
+    protected array $extraColumns = [
+        'name_is' => 'Name (Icelandic)',
+    ];
+
     protected string $routeName = 'admin.funeral-service-types';
 }

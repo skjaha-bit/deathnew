@@ -253,11 +253,14 @@ class AfterMyDayController extends Controller
             'user_id' => $funeral->user_id,
             'ceremony_type_id' => $funeral->ceremony_type_id,
             'ceremony_type_name' => $funeral->ceremonyType?->name,
+            'ceremony_type_name_is' => $funeral->ceremonyType?->name_is,
             'arrangement_type_id' => $funeral->arrangement_type_id,
             'arrangement_type_name' => $funeral->arrangementType?->name,
+            'arrangement_type_name_is' => $funeral->arrangementType?->name_is,
             'other_ceremony_options' => $funeral->other_ceremony_options,
             'funeral_service_type_id' => $funeral->funeral_service_type_id,
             'funeral_service_type_name' => $funeral->funeralServiceType?->name,
+            'funeral_service_type_name_is' => $funeral->funeralServiceType?->name_is,
             'other_thing' => $funeral->other_thing,
             'location' => $funeral->location,
             'laying_place' => $funeral->laying_place,
@@ -348,6 +351,7 @@ class AfterMyDayController extends Controller
         return [
             'id' => $option->id,
             'name' => $option->name,
+            'name_is' => $option->name_is,
         ];
     }
 }
