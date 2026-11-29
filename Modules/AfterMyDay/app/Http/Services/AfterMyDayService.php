@@ -22,7 +22,7 @@ class AfterMyDayService
      */
     public function ceremonyTypeOptions(): Collection
     {
-        return CeremonyType::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']);
+        return CeremonyType::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'name_is']);
     }
 
     /**
@@ -30,7 +30,7 @@ class AfterMyDayService
      */
     public function arrangementTypeOptions(): Collection
     {
-        return ArrangementType::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']);
+        return ArrangementType::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'name_is']);
     }
 
     /**
@@ -38,7 +38,7 @@ class AfterMyDayService
      */
     public function funeralServiceTypeOptions(): Collection
     {
-        return FuneralServiceType::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']);
+        return FuneralServiceType::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'name_is']);
     }
 
     public function getOrCreateDeathNoticeForUser(int $userId): DeathNotice
