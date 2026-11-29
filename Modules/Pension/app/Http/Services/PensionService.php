@@ -12,7 +12,7 @@ class PensionService
 {
     public function listForUser(int $userId, ?string $category = null)
     {
-        $query = PensionEntry::query()->where('user_id', $userId);
+        $query = PensionEntry::query()->with('pensionFund')->where('user_id', $userId)->latest();
 
         if ($category) {
             $query->where('category', $category);
@@ -23,6 +23,8 @@ class PensionService
 
     public function create(int $userId, array $data): PensionEntry
     {
+        $data['currency'] = strtoupper($data['currency'] ?? 'ISK');
+
         return PensionEntry::query()->create([
             ...$data,
             'user_id' => $userId,
@@ -31,6 +33,10 @@ class PensionService
 
     public function update(PensionEntry $pensionEntry, array $data): PensionEntry
     {
+        if (array_key_exists('currency', $data)) {
+            $data['currency'] = strtoupper($data['currency'] ?? 'ISK');
+        }
+
         $pensionEntry->update($data);
 
         return $pensionEntry->fresh();
@@ -52,9 +58,10 @@ class PensionService
 
     /**
      * Send (log) inquiries to the given pension funds asking whether the user
-     * has a registered balance. Stand-in for real email delivery.
+     * has a registered balance. Stand-in for real email delivery. The subject
+     * and message the user edited are stored encrypted on each inquiry.
      */
-    public function sendInquiries(int $userId, array $pensionFundIds, string $category)
+    public function sendInquiries(int $userId, array $pensionFundIds, string $category, ?string $subject = null, ?string $message = null)
     {
         $inquiries = collect();
 
@@ -68,6 +75,8 @@ class PensionService
                     'category' => $category,
                 ],
                 [
+                    'subject' => $subject,
+                    'message' => $message,
                     'status' => 'sent',
                     'sent_at' => Date::now(),
                 ]
@@ -91,10 +100,12 @@ class PensionService
         return $inquiries;
     }
 
-    public function inquiriesForUser(int $userId)
+    public function inquiriesForUser(int $userId, ?string $category = null)
     {
         return PensionFundInquiry::query()
+            ->with('pensionFund')
             ->where('user_id', $userId)
+            ->when($category, fn ($q) => $q->where('category', $category))
             ->latest()
             ->get();
     }

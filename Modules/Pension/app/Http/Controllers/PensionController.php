@@ -28,7 +28,7 @@ class PensionController extends Controller
 
     public function store(StorePensionEntryRequest $request)
     {
-        $entry = $this->pensionService->create($request->user()->id, $request->validated());
+        $entry = $this->pensionService->create($request->user()->id, $request->validated())->load('pensionFund');
 
         return $this->success($this->formatPensionEntry($entry), 'Pension entry added.', 201);
     }
@@ -37,14 +37,14 @@ class PensionController extends Controller
     {
         abort_if($pensionEntry->user_id !== $request->user()->id, 403, 'You do not have access to this pension entry.');
 
-        return $this->success($this->formatPensionEntry($pensionEntry));
+        return $this->success($this->formatPensionEntry($pensionEntry->load('pensionFund')));
     }
 
     public function update(UpdatePensionEntryRequest $request, PensionEntry $pensionEntry)
     {
         abort_if($pensionEntry->user_id !== $request->user()->id, 403, 'You do not have access to this pension entry.');
 
-        $pensionEntry = $this->pensionService->update($pensionEntry, $request->validated());
+        $pensionEntry = $this->pensionService->update($pensionEntry, $request->validated())->load('pensionFund');
 
         return $this->success($this->formatPensionEntry($pensionEntry), 'Pension entry updated.');
     }
@@ -60,18 +60,23 @@ class PensionController extends Controller
 
     public function inquiriesIndex(Request $request)
     {
-        $inquiries = $this->pensionService->inquiriesForUser($request->user()->id);
+        $inquiries = $this->pensionService->inquiriesForUser($request->user()->id, $request->query('category'));
 
         return $this->success($inquiries->map(fn (PensionFundInquiry $inquiry) => $this->formatPensionFundInquiry($inquiry)));
     }
 
     public function inquiriesStore(SendPensionInquiryRequest $request)
     {
+        $data = $request->validated();
+
         $inquiries = $this->pensionService->sendInquiries(
             $request->user()->id,
-            $request->validated()['pension_fund_ids'],
-            $request->validated()['category']
+            $data['pension_fund_ids'],
+            $data['category'],
+            $data['subject'] ?? null,
+            $data['message'] ?? null
         );
+        $inquiries->each->load('pensionFund');
 
         return $this->success($inquiries->map(fn (PensionFundInquiry $inquiry) => $this->formatPensionFundInquiry($inquiry)), 'Inquiries sent.', 201);
     }
@@ -89,12 +94,14 @@ class PensionController extends Controller
             'id' => $pensionEntry->id,
             'user_id' => $pensionEntry->user_id,
             'pension_fund_id' => $pensionEntry->pension_fund_id,
+            'pension_fund' => $pensionEntry->pensionFund ? $this->formatPensionFund($pensionEntry->pensionFund) : null,
             'custom_fund_name' => $pensionEntry->custom_fund_name,
             'category' => $pensionEntry->category,
             'from_year' => $pensionEntry->from_year,
             'to_year' => $pensionEntry->to_year,
             'still_in_payment' => $pensionEntry->still_in_payment,
             'estimated_credit' => $pensionEntry->estimated_credit,
+            'currency' => $pensionEntry->currency,
             'special_rights_text' => $pensionEntry->special_rights_text,
             'created_at' => $pensionEntry->created_at?->toIso8601String(),
             'updated_at' => $pensionEntry->updated_at?->toIso8601String(),
@@ -106,7 +113,10 @@ class PensionController extends Controller
         return [
             'id' => $inquiry->id,
             'pension_fund_id' => $inquiry->pension_fund_id,
+            'pension_fund' => $inquiry->pensionFund ? $this->formatPensionFund($inquiry->pensionFund) : null,
             'category' => $inquiry->category,
+            'subject' => $inquiry->subject,
+            'message' => $inquiry->message,
             'status' => $inquiry->status,
             'sent_at' => $inquiry->sent_at?->toIso8601String(),
         ];

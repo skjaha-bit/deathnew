@@ -17,6 +17,7 @@ class PensionEntry extends Model
         'to_year',
         'still_in_payment',
         'estimated_credit',
+        'currency',
         'special_rights_text',
     ];
 

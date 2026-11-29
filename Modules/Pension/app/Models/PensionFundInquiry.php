@@ -12,12 +12,16 @@ class PensionFundInquiry extends Model
         'user_id',
         'pension_fund_id',
         'category',
+        'subject',
+        'message',
         'status',
         'sent_at',
     ];
 
     protected $casts = [
         'sent_at' => 'datetime',
+        'subject' => 'encrypted',
+        'message' => 'encrypted',
     ];
 
     public function user(): BelongsTo
