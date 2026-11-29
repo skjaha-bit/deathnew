@@ -40,17 +40,27 @@ class PensionController extends Controller
         return $this->success($this->formatPensionEntry($pensionEntry->load('pensionFund')));
     }
 
-    public function update(UpdatePensionEntryRequest $request, PensionEntry $pensionEntry)
+    public function update(UpdatePensionEntryRequest $request)
     {
+        $data = $request->validated();
+
+        $pensionEntry = PensionEntry::query()->findOrFail($data['id']);
+
         abort_if($pensionEntry->user_id !== $request->user()->id, 403, 'You do not have access to this pension entry.');
 
-        $pensionEntry = $this->pensionService->update($pensionEntry, $request->validated())->load('pensionFund');
+        unset($data['id']);
+
+        $pensionEntry = $this->pensionService->update($pensionEntry, $data)->load('pensionFund');
 
         return $this->success($this->formatPensionEntry($pensionEntry), 'Pension entry updated.');
     }
 
-    public function destroy(Request $request, PensionEntry $pensionEntry)
+    public function destroy(Request $request)
     {
+        $request->validate(['id' => ['required', 'integer', 'exists:pension_entries,id']]);
+
+        $pensionEntry = PensionEntry::query()->findOrFail($request->input('id'));
+
         abort_if($pensionEntry->user_id !== $request->user()->id, 403, 'You do not have access to this pension entry.');
 
         $this->pensionService->delete($pensionEntry);

@@ -9,9 +9,9 @@ Route::middleware('auth:api')->group(function () {
     Route::prefix('v1/pension-entries')->group(function () {
         Route::get('/', [PensionController::class, 'index']);
         Route::post('/', [PensionController::class, 'store']);
+        Route::post('update', [PensionController::class, 'update']);
+        Route::post('delete', [PensionController::class, 'destroy']);
         Route::get('{pensionEntry}', [PensionController::class, 'show']);
-        Route::put('{pensionEntry}', [PensionController::class, 'update']);
-        Route::delete('{pensionEntry}', [PensionController::class, 'destroy']);
     });
 
     Route::prefix('v1/pension-fund-inquiries')->group(function () {
