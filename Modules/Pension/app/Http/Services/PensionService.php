@@ -68,19 +68,15 @@ class PensionService
         foreach ($pensionFundIds as $fundId) {
             $fund = PensionFund::query()->find($fundId);
 
-            $inquiry = PensionFundInquiry::updateOrCreate(
-                [
-                    'user_id' => $userId,
-                    'pension_fund_id' => $fundId,
-                    'category' => $category,
-                ],
-                [
-                    'subject' => $subject,
-                    'message' => $message,
-                    'status' => 'sent',
-                    'sent_at' => Date::now(),
-                ]
-            );
+            $inquiry = PensionFundInquiry::query()->create([
+                'user_id' => $userId,
+                'pension_fund_id' => $fundId,
+                'category' => $category,
+                'subject' => $subject,
+                'message' => $message,
+                'status' => 'sent',
+                'sent_at' => Date::now(),
+            ]);
 
             Log::channel('api')->info('Pension fund inquiry dispatched', [
                 'user_id' => $userId,
