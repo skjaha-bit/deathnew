@@ -18,7 +18,6 @@ class UpdatePensionEntryRequest extends FormRequest
             'id' => ['required', 'integer', 'exists:pension_entries,id'],
             'pension_fund_id' => ['sometimes', 'nullable', 'integer', 'exists:pension_funds,id'],
             'custom_fund_name' => ['sometimes', 'nullable', 'string', 'max:255', 'regex:'.ValidationPatterns::NAME],
-            'category' => ['sometimes', 'required', 'string', 'in:private,obligatory'],
             'from_year' => ['sometimes', 'nullable', 'string', 'regex:'.ValidationPatterns::YEAR],
             'to_year' => ['sometimes', 'nullable', 'string', 'regex:'.ValidationPatterns::YEAR],
             'still_in_payment' => ['sometimes', 'nullable', 'boolean'],
