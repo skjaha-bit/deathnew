@@ -42,20 +42,12 @@ class PensionService
     }
 
     /**
-     * Active pension funds available for selection, optionally narrowed to a
-     * category (a fund flagged 'both' is always included).
+     * Active pension funds available for selection. The same list is used for
+     * both private and obligatory pension entries.
      */
-    public function activeFunds(?string $category = null)
+    public function activeFunds()
     {
-        $query = PensionFund::query()->where('is_active', true);
-
-        if ($category) {
-            $query->where(function ($q) use ($category) {
-                $q->where('category', $category)->orWhere('category', 'both');
-            });
-        }
-
-        return $query->get();
+        return PensionFund::query()->where('is_active', true)->orderBy('name')->get();
     }
 
     /**

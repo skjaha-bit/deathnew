@@ -76,9 +76,9 @@ class PensionController extends Controller
         return $this->success($inquiries->map(fn (PensionFundInquiry $inquiry) => $this->formatPensionFundInquiry($inquiry)), 'Inquiries sent.', 201);
     }
 
-    public function fundOptions(Request $request)
+    public function fundOptions()
     {
-        $funds = $this->pensionService->activeFunds($request->query('category'));
+        $funds = $this->pensionService->activeFunds();
 
         return $this->success($funds->map(fn (PensionFund $fund) => $this->formatPensionFund($fund)));
     }
@@ -117,8 +117,8 @@ class PensionController extends Controller
         return [
             'id' => $pensionFund->id,
             'name' => $pensionFund->name,
+            'name_is' => $pensionFund->name_is,
             'email' => $pensionFund->email,
-            'category' => $pensionFund->category,
         ];
     }
 }

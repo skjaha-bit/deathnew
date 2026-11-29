@@ -8,8 +8,8 @@ class PensionFund extends Model
 {
     protected $fillable = [
         'name',
+        'name_is',
         'email',
-        'category',
         'is_active',
     ];
 

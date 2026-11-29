@@ -2165,7 +2165,7 @@
                             }
                         ],
                         "url": {
-                            "raw": "{{base_url}}/api/v1/pension-funds?category=private",
+                            "raw": "{{base_url}}/api/v1/pension-funds",
                             "host": [
                                 "{{base_url}}"
                             ],
@@ -2173,12 +2173,6 @@
                                 "api",
                                 "v1",
                                 "pension-funds"
-                            ],
-                            "query": [
-                                {
-                                    "key": "category",
-                                    "value": "private"
-                                }
                             ]
                         },
                         "auth": {

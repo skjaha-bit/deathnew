@@ -17,12 +17,12 @@ class PensionFundController extends Controller
     protected string $routeName = 'admin.pension-funds';
 
     protected array $extraFields = [
+        'name_is' => ['nullable', 'string', 'max:255'],
         'email' => ['nullable', 'email', 'max:255'],
-        'category' => ['nullable', 'string', 'max:120'],
     ];
 
     protected array $extraColumns = [
+        'name_is' => 'Name (Icelandic)',
         'email' => 'Email',
-        'category' => 'Category',
     ];
 }
