@@ -3,8 +3,11 @@
 namespace Modules\Auth\Http\Controllers;
 
 use App\Models\User;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\Log;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Modules\Auth\Exceptions\LoginException;
 use Modules\Auth\Http\Requests\ElectronicIdPollRequest;
 use Modules\Auth\Http\Requests\ElectronicIdStartRequest;
@@ -39,17 +42,51 @@ class AuthController extends Controller
     /** Kept for older clients: logging in now always goes through electronic ID, see eid/poll. */
     public function login(LoginRequest $request)
     {
-        $kennitala = preg_replace('/\D/', '', (string) $request->input('kennitala'));
+        try {
+            $kennitala = preg_replace('/\D/', '', (string) $request->input('kennitala'));
 
-        if ($kennitala === self::TEST_KENNITALA) {
-            $stored = User::query()->whereKennitala($kennitala)->first()?->kennitala;
+            if ($kennitala === self::TEST_KENNITALA) {
+                $stored = User::query()->whereKennitala($kennitala)->first()?->kennitala;
 
-            if ($stored) {
-                return $this->loginResponse($this->authService->login_bk(['kennitala' => $stored]));
+                if ($stored) {
+                    return $this->loginResponse($this->authService->login_bk(['kennitala' => $stored]));
+                }
             }
+
+            return $this->electronicIdStart($request);
+        } catch (AuthenticationException|HttpExceptionInterface $e) {
+            throw $e;
+        } catch (\Throwable $e) {
+            return $this->loginFailed($e);
+        }
+    }
+
+    /**
+     * Records an unexpected login error and returns it as JSON. Written to PHP's
+     * own error log as well as Laravel's, so it still shows up when
+     * storage/logs is not writable. Details are only returned when APP_DEBUG=true.
+     */
+    private function loginFailed(\Throwable $e)
+    {
+        $summary = sprintf('Login failed: %s: %s in %s:%d', $e::class, $e->getMessage(), $e->getFile(), $e->getLine());
+
+        error_log($summary);
+
+        try {
+            Log::error($summary, ['exception' => $e]);
+        } catch (\Throwable) {
+            // storage/logs not writable; error_log() above already recorded it.
         }
 
-        return $this->electronicIdStart($request);
+        if (! config('app.debug')) {
+            return $this->error('Login failed. Please try again later.', 500);
+        }
+
+        return $this->error($e->getMessage(), 500, [
+            'exception' => $e::class,
+            'file' => $e->getFile(),
+            'line' => $e->getLine(),
+        ]);
     }
 
     public function electronicIdStart(ElectronicIdStartRequest $request)
