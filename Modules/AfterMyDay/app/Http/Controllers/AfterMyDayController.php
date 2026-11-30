@@ -16,6 +16,7 @@ use Modules\AfterMyDay\Http\Services\AfterMyDayService;
 use Modules\AfterMyDay\Models\ArrangementType;
 use Modules\AfterMyDay\Models\CeremonyType;
 use Modules\AfterMyDay\Models\DeathNotice;
+use Modules\AfterMyDay\Models\DeathNoticeRelative;
 use Modules\AfterMyDay\Models\FarewellDrink;
 use Modules\AfterMyDay\Models\Funeral;
 use Modules\AfterMyDay\Models\FuneralMusic;
@@ -47,6 +48,14 @@ class AfterMyDayController extends Controller
     {
         $notice = $this->afterMyDayService->getOrCreateDeathNoticeForUser($request->user()->id);
         $notice = $this->afterMyDayService->updateDeathNotice($notice, $request->validated());
+
+        if ($request->hasFile('photo')) {
+            $notice = $this->afterMyDayService->uploadDeathNoticePhoto($notice, $request->file('photo'));
+        }
+
+        if ($request->hasFile('notice_image')) {
+            $notice = $this->afterMyDayService->uploadDeathNoticeImage($notice, $request->file('notice_image'));
+        }
 
         return $this->success($this->formatDeathNotice($notice), 'Death notice updated.');
     }
@@ -234,6 +243,7 @@ class AfterMyDayController extends Controller
             'symbol' => $notice->symbol,
             'photo_path' => $notice->photo_path,
             'photo_url' => $notice->photo_path ? asset('storage/'.$notice->photo_path) : null,
+            'full_name' => $notice->full_name,
             'introduction' => $notice->introduction,
             'job_title' => $notice->job_title,
             'home_address' => $notice->home_address,
@@ -241,6 +251,14 @@ class AfterMyDayController extends Controller
             'body_text' => $notice->body_text,
             'alignment' => $notice->alignment,
             'layout' => $notice->layout,
+            'relatives' => $notice->relatives->map(fn (DeathNoticeRelative $relative) => [
+                'id' => $relative->id,
+                'name' => $relative->name,
+                'column_position' => $relative->column_position,
+                'sort_order' => $relative->sort_order,
+            ])->values(),
+            'notice_image_path' => $notice->notice_image_path,
+            'notice_image_url' => $notice->notice_image_path ? asset('storage/'.$notice->notice_image_path) : null,
             'created_at' => $notice->created_at?->toIso8601String(),
             'updated_at' => $notice->updated_at?->toIso8601String(),
         ];

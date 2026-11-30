@@ -49,7 +49,7 @@ class AfterMyDayService
     public function updateDeathNotice(DeathNotice $notice, array $data): DeathNotice
     {
         return DB::transaction(function () use ($notice, $data) {
-            $notice->update(collect($data)->except('relatives')->all());
+            $notice->update(collect($data)->except(['relatives', 'photo', 'notice_image'])->all());
 
             if (array_key_exists('relatives', $data)) {
                 $notice->relatives()->delete();
@@ -69,12 +69,25 @@ class AfterMyDayService
 
     public function uploadDeathNoticePhoto(DeathNotice $notice, UploadedFile $file): DeathNotice
     {
-        if ($notice->photo_path) {
-            Storage::disk('public')->delete($notice->photo_path);
+        return $this->replaceDeathNoticeFile($notice, 'photo_path', $file, 'death-notice-photos');
+    }
+
+    /**
+     * Stores the rendered death notice preview (the "Download image" output).
+     */
+    public function uploadDeathNoticeImage(DeathNotice $notice, UploadedFile $file): DeathNotice
+    {
+        return $this->replaceDeathNoticeFile($notice, 'notice_image_path', $file, 'death-notice-images');
+    }
+
+    private function replaceDeathNoticeFile(DeathNotice $notice, string $column, UploadedFile $file, string $directory): DeathNotice
+    {
+        if ($notice->{$column}) {
+            Storage::disk('public')->delete($notice->{$column});
         }
 
-        $path = $file->store('death-notice-photos/'.$notice->user_id, 'public');
-        $notice->update(['photo_path' => $path]);
+        $path = $file->store($directory.'/'.$notice->user_id, 'public');
+        $notice->update([$column => $path]);
 
         return $notice->fresh();
     }

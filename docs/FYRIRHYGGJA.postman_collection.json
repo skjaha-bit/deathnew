@@ -55,9 +55,9 @@
                     }
                 },
                 {
-                    "name": "PUT /api/v1/death-notice",
+                    "name": "POST /api/v1/death-notice",
                     "request": {
-                        "method": "PUT",
+                        "method": "POST",
                         "header": [
                             {
                                 "key": "Accept",

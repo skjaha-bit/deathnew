@@ -15,6 +15,7 @@ class DeathNotice extends Model
         'obituary_media_preference',
         'symbol',
         'photo_path',
+        'full_name',
         'introduction',
         'job_title',
         'home_address',
@@ -22,10 +23,12 @@ class DeathNotice extends Model
         'body_text',
         'alignment',
         'layout',
+        'notice_image_path',
     ];
 
     protected $casts = [
         'date_of_birth' => 'date',
+        'full_name' => 'encrypted',
         'introduction' => 'encrypted',
         'job_title' => 'encrypted',
         'home_address' => 'encrypted',

@@ -18,6 +18,8 @@ class UpdateDeathNoticeRequest extends FormRequest
             'preference' => ['sometimes', 'nullable', 'string', 'in:yes,no,relatives_choose'],
             'obituary_media_preference' => ['sometimes', 'nullable', 'string', 'max:255', 'regex:'.ValidationPatterns::SAFE_TEXT],
             'symbol' => ['sometimes', 'nullable', 'string', 'max:255', 'regex:'.ValidationPatterns::CODE],
+            'photo' => ['sometimes', 'nullable', 'image', 'max:4096'],
+            'full_name' => ['sometimes', 'nullable', 'string', 'max:255', 'regex:'.ValidationPatterns::NAME],
             'introduction' => ['sometimes', 'nullable', 'string', 'max:160', 'regex:'.ValidationPatterns::SAFE_TEXT],
             'job_title' => ['sometimes', 'nullable', 'string', 'max:255', 'regex:'.ValidationPatterns::SAFE_TEXT],
             'home_address' => ['sometimes', 'nullable', 'string', 'max:255', 'regex:'.ValidationPatterns::SAFE_TEXT],
@@ -25,10 +27,11 @@ class UpdateDeathNoticeRequest extends FormRequest
             'body_text' => ['sometimes', 'nullable', 'string', 'max:380', 'regex:'.ValidationPatterns::SAFE_TEXT],
             'alignment' => ['sometimes', 'nullable', 'string', 'in:left,right,center'],
             'layout' => ['sometimes', 'nullable', 'string', 'in:single,two_column'],
+            'notice_image' => ['sometimes', 'nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:8192'],
 
             'relatives' => ['sometimes', 'nullable', 'array'],
             'relatives.*.name' => ['required_with:relatives', 'string', 'max:255', 'regex:'.ValidationPatterns::NAME],
-            'relatives.*.column_position' => ['nullable', 'integer', 'min:0'],
+            'relatives.*.column_position' => ['nullable', 'integer', 'in:1,2'],
             'relatives.*.sort_order' => ['nullable', 'integer', 'min:0'],
         ];
     }
@@ -37,6 +40,7 @@ class UpdateDeathNoticeRequest extends FormRequest
     {
         return [
             '*.regex' => 'This field may not contain < or > characters.',
+            'full_name.regex' => 'The name may only contain letters, spaces, apostrophes, hyphens and periods.',
             'relatives.*.name.regex' => 'The name may only contain letters, spaces, apostrophes, hyphens and periods.',
         ];
     }

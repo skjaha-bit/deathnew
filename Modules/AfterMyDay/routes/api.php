@@ -15,7 +15,7 @@ Route::middleware('auth:api')->group(function () {
     Route::post('v1/farewell-drink', [AfterMyDayController::class, 'updateFarewellDrink']);
 
     Route::get('v1/death-notice', [AfterMyDayController::class, 'show']);
-    Route::put('v1/death-notice', [AfterMyDayController::class, 'update']);
+    Route::post('v1/death-notice', [AfterMyDayController::class, 'update']);
     Route::post('v1/death-notice/photo', [AfterMyDayController::class, 'uploadPhoto']);
 
     Route::get('v1/lifetime-achievement', [AfterMyDayController::class, 'showLifetimeAchievement']);
