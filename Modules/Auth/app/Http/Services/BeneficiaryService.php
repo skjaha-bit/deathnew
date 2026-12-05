@@ -141,7 +141,7 @@ class BeneficiaryService
         }
 
         $relatives = $this->ensureHasAccess($kennitala, $phoneHash);
-        $this->syncNameFromRegistry($user, $kennitala);
+        $this->syncNameFromRegistry($user, $relatives, $kennitala);
         $this->markAsBeneficiary($user, $relatives);
 
         $parents = $this->parentsFrom($relatives);
@@ -280,11 +280,12 @@ class BeneficiaryService
 
     /**
      * The name always comes from the national registry (the SSN check), on
-     * every beneficiary login and registration. A registry outage or an
-     * unknown SSN (e.g. the test account) keeps the stored name rather than
-     * blocking the login.
+     * every beneficiary login and registration: on the beneficiary's user
+     * and on every relative row that gave them access. A registry outage or
+     * an unknown SSN (e.g. the test account) keeps the stored names rather
+     * than blocking the login.
      */
-    private function syncNameFromRegistry(User $user, string $kennitala): void
+    private function syncNameFromRegistry(User $user, Collection $relatives, string $kennitala): void
     {
         if ($kennitala === self::TEST_KENNITALA) {
             return;
@@ -300,8 +301,19 @@ class BeneficiaryService
 
         $name = trim((string) ($person['data']['name'] ?? ''));
 
-        if ($person['valid'] && $name !== '' && $name !== $user->name) {
+        if (! $person['valid'] || $name === '') {
+            return;
+        }
+
+        if ($name !== $user->name) {
             $user->forceFill(['name' => $name])->save();
+        }
+
+        $outdated = $relatives->filter(fn (Relative $r) => $r->name !== $name);
+
+        if ($outdated->isNotEmpty()) {
+            Relative::query()->whereIn('id', $outdated->pluck('id'))->update(['name' => $name]);
+            $outdated->each(fn (Relative $r) => $r->name = $name);
         }
     }
 
