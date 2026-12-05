@@ -5,6 +5,8 @@ namespace Modules\Auth\Http\Services;
 use App\Models\User;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Modules\Auth\Exceptions\NationalRegistryUnavailableException;
 use Laravel\Passport\Passport;
 use Modules\Auth\Exceptions\ElectronicIdException;
 use Modules\Auth\Exceptions\LoginException;
@@ -41,6 +43,7 @@ class BeneficiaryService
     public function __construct(
         protected AuthService $auth,
         protected ElectronicIdService $electronicId,
+        protected NationalRegistryService $registry,
     ) {}
 
     /**
@@ -138,6 +141,7 @@ class BeneficiaryService
         }
 
         $relatives = $this->ensureHasAccess($kennitala, $phoneHash);
+        $this->syncNameFromRegistry($user, $kennitala);
         $this->markAsBeneficiary($user, $relatives);
 
         $parents = $this->parentsFrom($relatives);
@@ -272,6 +276,33 @@ class BeneficiaryService
         }
 
         return $relatives;
+    }
+
+    /**
+     * The name always comes from the national registry (the SSN check), on
+     * every beneficiary login and registration. A registry outage or an
+     * unknown SSN (e.g. the test account) keeps the stored name rather than
+     * blocking the login.
+     */
+    private function syncNameFromRegistry(User $user, string $kennitala): void
+    {
+        if ($kennitala === self::TEST_KENNITALA) {
+            return;
+        }
+
+        try {
+            $person = $this->registry->lookup($kennitala);
+        } catch (NationalRegistryUnavailableException) {
+            Log::warning('Beneficiary login: national registry unavailable, name not updated.', ['user_id' => $user->id]);
+
+            return;
+        }
+
+        $name = trim((string) ($person['data']['name'] ?? ''));
+
+        if ($person['valid'] && $name !== '' && $name !== $user->name) {
+            $user->forceFill(['name' => $name])->save();
+        }
     }
 
     private function parentsFrom(Collection $relatives): Collection
