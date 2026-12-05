@@ -35,6 +35,9 @@ class BeneficiaryService
 
     private const TOKEN_NAME = 'FYRIRHYGGJA-beneficiary';
 
+    /** Test beneficiary that skips electronic ID (like AuthController::TEST_KENNITALA for customers). */
+    public const TEST_KENNITALA = '6000101997';
+
     public function __construct(
         protected AuthService $auth,
         protected ElectronicIdService $electronicId,
@@ -59,6 +62,22 @@ class BeneficiaryService
             return ['pending' => true];
         }
 
+        return $this->signIn($identity);
+    }
+
+    /**
+     * Test account that skips electronic ID (and the registry, since it is
+     * not a real person). Runs the same flow as a real sign-in: register
+     * the first time, then log in / choose parent.
+     */
+    public function loginTestAccount(): array
+    {
+        return $this->signIn(['kennitala' => self::TEST_KENNITALA, 'phone_number' => null, 'email' => null], true);
+    }
+
+    /** Shared by electronic ID and the test account, once the identity is known. */
+    private function signIn(array $identity, bool $skipRegistry = false): array
+    {
         $kennitala = self::digits($identity['kennitala']);
         $phoneCode = $identity['phone_number'] ? AuthService::ELECTRONIC_ID_PHONE_CODE : null;
         $phoneHash = PhoneFingerprint::hash($phoneCode, $identity['phone_number']);
@@ -72,7 +91,7 @@ class BeneficiaryService
         }
 
         // Same registry check as a customer: refuses invalid and deceased people.
-        $person = $this->auth->unregisteredPerson($kennitala);
+        $person = $skipRegistry ? ['kennitala' => $kennitala] : $this->auth->unregisteredPerson($kennitala);
 
         return [
             'person' => array_merge($person, [
@@ -88,14 +107,6 @@ class BeneficiaryService
                 'phone_number' => $identity['phone_number'],
             ]),
         ];
-    }
-
-    /** Test account that skips electronic ID, mirroring the customer login. */
-    public function loginTestAccount(string $kennitala): ?array
-    {
-        $user = User::query()->whereKennitala($kennitala)->first();
-
-        return $user ? $this->login($user, self::digits($kennitala), null) : null;
     }
 
     /**

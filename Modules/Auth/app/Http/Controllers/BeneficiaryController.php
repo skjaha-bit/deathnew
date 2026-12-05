@@ -32,20 +32,16 @@ class BeneficiaryController extends Controller
         protected BeneficiaryService $beneficiaryService,
     ) {}
 
-    /** Kept for parity with customer login: the test kennitala skips electronic ID. */
+    /** Like customer login: the test kennitala skips electronic ID, anything else starts it. */
     public function login(ElectronicIdStartRequest $request)
     {
         $kennitala = preg_replace('/\D/', '', (string) $request->input('kennitala'));
 
-        if ($kennitala === AuthController::TEST_KENNITALA) {
+        if ($kennitala === BeneficiaryService::TEST_KENNITALA) {
             try {
-                $result = $this->beneficiaryService->loginTestAccount($kennitala);
+                return $this->loginResponse($this->beneficiaryService->loginTestAccount());
             } catch (LoginException $e) {
                 return $this->error($e->getMessage(), $e->status, $e->data);
-            }
-
-            if ($result) {
-                return $this->loginResponse($result);
             }
         }
 
