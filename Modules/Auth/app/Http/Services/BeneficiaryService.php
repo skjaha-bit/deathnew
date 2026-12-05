@@ -282,26 +282,28 @@ class BeneficiaryService
      * The name always comes from the national registry (the SSN check), on
      * every beneficiary login and registration: on the beneficiary's user
      * and on every relative row that gave them access. A registry outage or
-     * an unknown SSN (e.g. the test account) keeps the stored names rather
-     * than blocking the login.
+     * an unknown SSN keeps the stored names rather than blocking the login.
+     * The test account, which the registry may not know, falls back to the
+     * name on its user account.
      */
     private function syncNameFromRegistry(User $user, Collection $relatives, string $kennitala): void
     {
-        if ($kennitala === self::TEST_KENNITALA) {
-            return;
-        }
+        $isTestAccount = $kennitala === self::TEST_KENNITALA;
 
         try {
             $person = $this->registry->lookup($kennitala);
         } catch (NationalRegistryUnavailableException) {
-            Log::warning('Beneficiary login: national registry unavailable, name not updated.', ['user_id' => $user->id]);
-
-            return;
+            Log::warning('Beneficiary login: national registry unavailable.', ['user_id' => $user->id]);
+            $person = ['valid' => false, 'data' => []];
         }
 
-        $name = trim((string) ($person['data']['name'] ?? ''));
+        $name = $person['valid'] ? trim((string) ($person['data']['name'] ?? '')) : '';
 
-        if (! $person['valid'] || $name === '') {
+        if ($name === '' && $isTestAccount) {
+            $name = trim((string) $user->name);
+        }
+
+        if ($name === '') {
             return;
         }
 
