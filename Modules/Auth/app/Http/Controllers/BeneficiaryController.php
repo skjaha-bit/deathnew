@@ -37,9 +37,9 @@ class BeneficiaryController extends Controller
     {
         $kennitala = preg_replace('/\D/', '', (string) $request->input('kennitala'));
 
-        if ($kennitala === BeneficiaryService::TEST_KENNITALA) {
+        if (BeneficiaryService::isTestAccount($kennitala)) {
             try {
-                return $this->loginResponse($this->beneficiaryService->loginTestAccount());
+                return $this->loginResponse($this->beneficiaryService->loginTestAccount($kennitala));
             } catch (LoginException $e) {
                 return $this->error($e->getMessage(), $e->status, $e->data);
             }

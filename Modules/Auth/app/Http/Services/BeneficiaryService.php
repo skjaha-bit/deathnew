@@ -37,8 +37,13 @@ class BeneficiaryService
 
     private const TOKEN_NAME = 'FYRIRHYGGJA-beneficiary';
 
-    /** Test beneficiary that skips electronic ID (like AuthController::TEST_KENNITALA for customers). */
-    public const TEST_KENNITALA = '6000101997';
+    /** Test beneficiaries that skip electronic ID (like AuthController::TEST_KENNITALA for customers). */
+    public const TEST_KENNITALAS = ['6000101997', '6000101991'];
+
+    public static function isTestAccount(?string $kennitala): bool
+    {
+        return in_array(self::digits($kennitala), self::TEST_KENNITALAS, true);
+    }
 
     public function __construct(
         protected AuthService $auth,
@@ -73,9 +78,9 @@ class BeneficiaryService
      * not a real person). Runs the same flow as a real sign-in: register
      * the first time, then log in / choose parent.
      */
-    public function loginTestAccount(): array
+    public function loginTestAccount(string $kennitala): array
     {
-        return $this->signIn(['kennitala' => self::TEST_KENNITALA, 'phone_number' => null, 'email' => null], true);
+        return $this->signIn(['kennitala' => self::digits($kennitala), 'phone_number' => null, 'email' => null], true);
     }
 
     /** Shared by electronic ID and the test account, once the identity is known. */
@@ -288,7 +293,7 @@ class BeneficiaryService
      */
     private function syncNameFromRegistry(User $user, Collection $relatives, string $kennitala): void
     {
-        $isTestAccount = $kennitala === self::TEST_KENNITALA;
+        $isTestAccount = self::isTestAccount($kennitala);
 
         try {
             $person = $this->registry->lookup($kennitala);
