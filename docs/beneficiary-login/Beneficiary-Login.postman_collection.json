@@ -1,0 +1,201 @@
+{
+  "info": {
+    "name": "Beneficiary Login",
+    "description": "Beneficiary login flow. Set base_url to your API root (e.g. http://195.246.230.242/<your-api-path>/api). Tokens are saved into collection variables automatically by each request's test script.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost/api" },
+    { "key": "auth_request_id", "value": "" },
+    { "key": "registration_token", "value": "" },
+    { "key": "selection_token", "value": "" },
+    { "key": "beneficiary_token", "value": "" },
+    { "key": "parent_user_id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Login / Register",
+      "item": [
+        {
+          "name": "1a. Start electronic ID (phone)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "const d = pm.response.json().data || {};",
+            "if (d.auth_request_id) pm.collectionVariables.set('auth_request_id', d.auth_request_id);"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"phone_number\": \"1234567\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{base_url}}/v1/beneficiary/eid/start",
+            "description": "Same as customer eid/start. Send phone_number (7 digits) for SIM e-ID, or kennitala for the Auðkenni app. The response contains auth_request_id and a verification code to compare on the phone."
+          }
+        },
+        {
+          "name": "1b. Poll electronic ID",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "const d = pm.response.json().data || {};",
+            "if (d.registration_token) pm.collectionVariables.set('registration_token', d.registration_token);",
+            "if (d.selection_token) pm.collectionVariables.set('selection_token', d.selection_token);",
+            "if (d.token) pm.collectionVariables.set('beneficiary_token', d.token);",
+            "if (d.parents && d.parents.length) pm.collectionVariables.set('parent_user_id', d.parents[0].id);"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"auth_request_id\": \"{{auth_request_id}}\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{base_url}}/v1/beneficiary/eid/poll",
+            "description": "Call every ~2s until it is not 202.\n\n202 {pending:true} -> keep polling\n403 -> not a beneficiary of anyone (or access removed)\n200 registered:false -> show 'check and confirm your information' with data.person, then call Register\n200 registered:true, select_parent:true -> show account list (data.parents), then call Select parent\n200 registered:true, select_parent:false -> logged in, data.token + data.parent"
+          }
+        },
+        {
+          "name": "1c. Register (first time only)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "const d = pm.response.json().data || {};",
+            "if (d.selection_token) pm.collectionVariables.set('selection_token', d.selection_token);",
+            "if (d.token) pm.collectionVariables.set('beneficiary_token', d.token);",
+            "if (d.parents && d.parents.length) pm.collectionVariables.set('parent_user_id', d.parents[0].id);"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"registration_token\": \"{{registration_token}}\",\n  \"name\": \"Anna Jónsdóttir\",\n  \"email\": \"anna@example.com\",\n  \"phone_code\": \"+354\",\n  \"phone_number\": \"1234567\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{base_url}}/v1/beneficiary/register",
+            "description": "Creates the beneficiary user (role 'beneficiary'). Kennitala comes from the registration_token. Response has the same two shapes as poll: logged in (token) or select_parent."
+          }
+        },
+        {
+          "name": "1d. Select parent (only when several)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "const d = pm.response.json().data || {};",
+            "if (d.token) pm.collectionVariables.set('beneficiary_token', d.token);"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"selection_token\": \"{{selection_token}}\",\n  \"parent_user_id\": {{parent_user_id}}\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{base_url}}/v1/beneficiary/select-parent",
+            "description": "selection_token is valid 15 minutes."
+          }
+        },
+        {
+          "name": "Test login (kennitala 1234567890, skips eID)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "const d = pm.response.json().data || {};",
+            "if (d.selection_token) pm.collectionVariables.set('selection_token', d.selection_token);",
+            "if (d.token) pm.collectionVariables.set('beneficiary_token', d.token);",
+            "if (d.parents && d.parents.length) pm.collectionVariables.set('parent_user_id', d.parents[0].id);"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"kennitala\": \"1234567890\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{base_url}}/v1/beneficiary/login",
+            "description": "Same test bypass as customer login: works only if a user with kennitala 1234567890 exists AND some customer has a relative with kennitala 1234567890 and read_access_after_death = 1. Any other kennitala starts electronic ID."
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Beneficiary account",
+      "item": [
+        {
+          "name": "Current parent (sidebar card)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{beneficiary_token}}" }],
+            "url": "{{base_url}}/v1/beneficiary/parent"
+          }
+        },
+        {
+          "name": "Parent list (Switch account)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{beneficiary_token}}" }],
+            "url": "{{base_url}}/v1/beneficiary/parents"
+          }
+        },
+        {
+          "name": "Switch account",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "const d = pm.response.json().data || {};",
+            "if (d.token) pm.collectionVariables.set('beneficiary_token', d.token);"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{beneficiary_token}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"parent_user_id\": {{parent_user_id}}\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{base_url}}/v1/beneficiary/switch",
+            "description": "Returns a NEW token for the chosen parent; the old token is revoked."
+          }
+        },
+        {
+          "name": "My profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{beneficiary_token}}" }],
+            "url": "{{base_url}}/v1/beneficiary/me"
+          }
+        },
+        {
+          "name": "Edit my profile",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{beneficiary_token}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Anna Jónsdóttir\",\n  \"email\": \"anna@example.com\",\n  \"phone_code\": \"+354\",\n  \"phone_number\": \"1234567\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{base_url}}/v1/beneficiary/me",
+            "description": "kennitala (SSN) is ignored here: it is the verified identity access is matched on."
+          }
+        },
+        {
+          "name": "Upload my avatar",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{beneficiary_token}}" }],
+            "body": { "mode": "formdata", "formdata": [{ "key": "avatar", "type": "file", "src": "" }] },
+            "url": "{{base_url}}/v1/beneficiary/me/avatar"
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{beneficiary_token}}" }],
+            "url": "{{base_url}}/v1/beneficiary/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. View parent data (existing APIs, beneficiary token)",
+      "item": [
+        {
+          "name": "Parent profile (existing API)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{beneficiary_token}}" }],
+            "url": "{{base_url}}/v1/profile",
+            "description": "Any existing GET API returns the PARENT's data when called with a beneficiary token."
+          }
+        },
+        {
+          "name": "Parent relatives (existing API)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{beneficiary_token}}" }],
+            "url": "{{base_url}}/v1/relatives"
+          }
+        },
+        {
+          "name": "Blocked: edit parent profile -> 403",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{beneficiary_token}}" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Should fail\"\n}", "options": { "raw": { "language": "json" } } },
+            "url": "{{base_url}}/v1/profile",
+            "description": "Expect 403 {errors: {read_only: true}}. Every POST/PUT/PATCH/DELETE outside /v1/beneficiary/* is blocked for beneficiary tokens."
+          }
+        }
+      ]
+    }
+  ]
+}

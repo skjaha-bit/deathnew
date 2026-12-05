@@ -18,6 +18,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'emergency-access.unlocked' => \Modules\EmergencyAccess\Http\Middleware\EnsureVaultUnlocked::class,
         ]);
 
+        // Beneficiary tokens: view the parent's account read-only (see the middleware's docblock).
+        $middleware->appendToGroup('api', \Modules\Auth\Http\Middleware\ActAsBeneficiaryParent::class);
+
         $middleware->redirectGuestsTo('/admin/login');
     })
     ->withExceptions(function (Exceptions $exceptions): void {

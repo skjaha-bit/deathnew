@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Modules\Relatives\Support\PhoneFingerprint;
 
 class Relative extends Model
 {
@@ -42,6 +43,18 @@ class Relative extends Model
         'estate_agent_notes' => 'encrypted',
         'personal_affairs_notes' => 'encrypted',
     ];
+
+    protected $hidden = ['phone_hash'];
+
+    /** Keep the phone blind index (used by beneficiary login) in step with the encrypted phone. */
+    protected static function booted(): void
+    {
+        static::saving(function (Relative $relative) {
+            if ($relative->isDirty('phone')) {
+                $relative->phone_hash = PhoneFingerprint::hash(null, $relative->phone);
+            }
+        });
+    }
 
     public function user(): BelongsTo
     {

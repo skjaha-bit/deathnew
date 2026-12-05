@@ -21,7 +21,7 @@ use Modules\Auth\Support\RegistrationToken;
 class AuthService
 {
     /** Auðkenni only issues electronic IDs on Icelandic numbers. */
-    private const ELECTRONIC_ID_PHONE_CODE = '+354';
+    public const ELECTRONIC_ID_PHONE_CODE = '+354';
 
     /** Every account is registered in Iceland (countries.id 1). */
     private const COUNTRY_ID = 1;
@@ -36,6 +36,16 @@ class AuthService
 
     public function register(array $data): array
     {
+        $user = $this->createUser($data);
+
+        $token = $user->createToken('FYRIRHYGGJA')->accessToken;
+
+        return ['user' => $user, 'token' => $token];
+    }
+
+    /** Create the account (no token); shared by customer and beneficiary registration. */
+    public function createUser(array $data): User
+    {
         // The person already passed the registry check at eid/poll, so a registry outage here only skips the address.
         try {
             $person = $this->registry->lookup($data['kennitala']);
@@ -43,7 +53,7 @@ class AuthService
             $person = ['valid' => false, 'data' => []];
         }
 
-        $user = User::query()->create(array_merge([
+        return User::query()->create(array_merge([
             'name' => $data['name'],
             'email' => $data['email'],
             'password' => Hash::make(Str::random(32)),
@@ -52,10 +62,6 @@ class AuthService
             'kennitala' => $data['kennitala'],
             'country_id' => self::COUNTRY_ID,
         ], $person['valid'] ? $this->registryProfile($person['data']) : []));
-
-        $token = $user->createToken('FYRIRHYGGJA')->accessToken;
-
-        return ['user' => $user, 'token' => $token];
     }
 
     /**
@@ -123,7 +129,7 @@ class AuthService
     }
 
     /** Registry details for a kennitala with no account yet; refuses invalid and deceased people. */
-    private function unregisteredPerson(string $kennitala): array
+    public function unregisteredPerson(string $kennitala): array
     {
         $person = $this->lookupRegistry($kennitala);
 
