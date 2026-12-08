@@ -21,7 +21,8 @@ class StoreMemoryRequest extends FormRequest
             'location_notes' => ['nullable', 'string', 'max:2000', 'regex:'.ValidationPatterns::SAFE_TEXT],
 
             'pictures' => ['sometimes', 'array'],
-            'pictures.*' => ['image', 'max:4096'],
+            // Same rule as the My Pages profile photo (avatar): jpeg/png/gif/webp, max 4 MB.
+            'pictures.*' => ['image', 'mimes:jpeg,jpg,png,gif,webp', 'max:4096'],
             'documents' => ['sometimes', 'array'],
             'documents.*' => ['file', 'mimes:pdf,doc,docx,jpg,jpeg,png', 'max:8192'],
         ];
@@ -32,7 +33,22 @@ class StoreMemoryRequest extends FormRequest
         return [
             '*.regex' => 'This field may not contain < or > characters.',
             'pictures.*.image' => 'Each picture must be a valid image file.',
+            'pictures.*.mimes' => 'Each picture must be a jpeg, jpg, png, gif or webp file.',
+            'pictures.*.max' => 'Each picture may not be larger than 4 MB.',
+            'pictures.*.uploaded' => 'A picture failed to upload. It may be larger than 4 MB.',
+            'documents.*.file' => 'Each document must be a valid file.',
             'documents.*.mimes' => 'Each document must be a pdf, doc, docx, jpg, jpeg or png file.',
+            'documents.*.max' => 'Each document may not be larger than 8 MB.',
+            'documents.*.uploaded' => 'A document failed to upload. It may be larger than 8 MB.',
+        ];
+    }
+
+    /** Readable names for any other message, instead of "pictures.0". */
+    public function attributes(): array
+    {
+        return [
+            'pictures.*' => 'picture',
+            'documents.*' => 'document',
         ];
     }
 }

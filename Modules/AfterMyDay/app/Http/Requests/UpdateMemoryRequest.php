@@ -59,9 +59,10 @@ class UpdateMemoryRequest extends FormRequest
             'location_notes' => ['sometimes', 'nullable', 'string', 'max:2000', 'regex:'.ValidationPatterns::SAFE_TEXT],
 
             'new_pictures' => ['sometimes', 'array'],
-            'new_pictures.*' => ['image', 'max:4096'],
+            // Same rule as the My Pages profile photo (avatar): jpeg/png/gif/webp, max 4 MB.
+            'new_pictures.*' => ['image', 'mimes:jpeg,jpg,png,gif,webp', 'max:4096'],
             'pictures' => ['sometimes', 'array'],
-            'pictures.*' => ['image', 'max:4096'],
+            'pictures.*' => ['image', 'mimes:jpeg,jpg,png,gif,webp', 'max:4096'],
             'new_documents' => ['sometimes', 'array'],
             'new_documents.*' => ['file', 'mimes:pdf,doc,docx,jpg,jpeg,png', 'max:8192'],
             'documents' => ['sometimes', 'array'],
@@ -81,10 +82,35 @@ class UpdateMemoryRequest extends FormRequest
             '*.regex' => 'This field may not contain < or > characters.',
             'new_pictures.*.image' => 'Each picture must be a valid image file.',
             'pictures.*.image' => 'Each picture must be a valid image file.',
+            'new_pictures.*.mimes' => 'Each picture must be a jpeg, jpg, png, gif or webp file.',
+            'pictures.*.mimes' => 'Each picture must be a jpeg, jpg, png, gif or webp file.',
+            'new_pictures.*.max' => 'Each picture may not be larger than 4 MB.',
+            'pictures.*.max' => 'Each picture may not be larger than 4 MB.',
+            'new_pictures.*.uploaded' => 'A picture failed to upload. It may be larger than 4 MB.',
+            'pictures.*.uploaded' => 'A picture failed to upload. It may be larger than 4 MB.',
+            'new_documents.*.file' => 'Each document must be a valid file.',
+            'documents.*.file' => 'Each document must be a valid file.',
             'new_documents.*.mimes' => 'Each document must be a pdf, doc, docx, jpg, jpeg or png file.',
             'documents.*.mimes' => 'Each document must be a pdf, doc, docx, jpg, jpeg or png file.',
+            'new_documents.*.max' => 'Each document may not be larger than 8 MB.',
+            'documents.*.max' => 'Each document may not be larger than 8 MB.',
+            'new_documents.*.uploaded' => 'A document failed to upload. It may be larger than 8 MB.',
+            'documents.*.uploaded' => 'A document failed to upload. It may be larger than 8 MB.',
             'remove_picture_ids.*.exists' => 'Picture :input does not belong to this memory.',
             'remove_document_ids.*.exists' => 'Document :input does not belong to this memory.',
+        ];
+    }
+
+    /** Readable names for any other message, instead of "pictures.0". */
+    public function attributes(): array
+    {
+        return [
+            'new_pictures.*' => 'picture',
+            'pictures.*' => 'picture',
+            'new_documents.*' => 'document',
+            'documents.*' => 'document',
+            'remove_picture_ids.*' => 'picture',
+            'remove_document_ids.*' => 'document',
         ];
     }
 
