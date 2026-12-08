@@ -14,6 +14,8 @@ use Modules\AfterMyDay\Models\Funeral;
 use Modules\AfterMyDay\Models\FuneralServiceType;
 use Modules\AfterMyDay\Models\LifetimeAchievement;
 use Modules\AfterMyDay\Models\Memory;
+use Modules\AfterMyDay\Models\MemoryDocument;
+use Modules\AfterMyDay\Models\MemoryPhoto;
 
 class AfterMyDayService
 {
@@ -259,6 +261,28 @@ class AfterMyDayService
 
             return $memory->fresh(['photos', 'documents']);
         });
+    }
+
+    /** Delete one picture of a memory: the file in storage and its row. */
+    public function deleteMemoryPhoto(MemoryPhoto $photo): Memory
+    {
+        $memory = $photo->memory;
+
+        Storage::disk('public')->delete($photo->file_path);
+        $photo->delete();
+
+        return $memory->fresh(['photos', 'documents']);
+    }
+
+    /** Delete one document of a memory: the file in storage and its row. */
+    public function deleteMemoryDocument(MemoryDocument $document): Memory
+    {
+        $memory = $document->memory;
+
+        Storage::disk('public')->delete($document->file_path);
+        $document->delete();
+
+        return $memory->fresh(['photos', 'documents']);
     }
 
     public function deleteMemory(Memory $memory): bool

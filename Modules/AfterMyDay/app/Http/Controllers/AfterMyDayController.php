@@ -207,6 +207,34 @@ class AfterMyDayController extends Controller
         return $this->success(null, 'Memory removed.');
     }
 
+    /** Delete one picture of a memory by its picture id. */
+    public function destroyMemoryPicture(Request $request)
+    {
+        $request->validate(['id' => ['required', 'integer', 'exists:memory_photos,id']]);
+
+        $photo = MemoryPhoto::query()->with('memory')->findOrFail($request->input('id'));
+
+        abort_if($photo->memory?->user_id !== $request->user()->id, 403, 'You do not have access to this picture.');
+
+        $memory = $this->afterMyDayService->deleteMemoryPhoto($photo);
+
+        return $this->success($this->formatMemory($memory), 'Picture removed.');
+    }
+
+    /** Delete one document of a memory by its document id. */
+    public function destroyMemoryDocument(Request $request)
+    {
+        $request->validate(['id' => ['required', 'integer', 'exists:memory_documents,id']]);
+
+        $document = MemoryDocument::query()->with('memory')->findOrFail($request->input('id'));
+
+        abort_if($document->memory?->user_id !== $request->user()->id, 403, 'You do not have access to this document.');
+
+        $memory = $this->afterMyDayService->deleteMemoryDocument($document);
+
+        return $this->success($this->formatMemory($memory), 'Document removed.');
+    }
+
     private function formatMemory(Memory $memory): array
     {
         return [

@@ -27,6 +27,8 @@ Route::middleware('auth:api')->group(function () {
         Route::post('/', [AfterMyDayController::class, 'storeMemory']);
         Route::post('update', [AfterMyDayController::class, 'updateMemory']);
         Route::post('delete', [AfterMyDayController::class, 'destroyMemory']);
+        Route::post('pictures/delete', [AfterMyDayController::class, 'destroyMemoryPicture']);
+        Route::post('documents/delete', [AfterMyDayController::class, 'destroyMemoryDocument']);
         Route::get('{memory}', [AfterMyDayController::class, 'showMemory']);
     });
 });
