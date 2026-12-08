@@ -3,17 +3,54 @@
 namespace Modules\AfterMyDay\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Validation\Rule;
 use Modules\Core\Support\ValidationPatterns;
 
+/**
+ * Update a memory (multipart form-data).
+ *
+ * Files to add:     new_pictures[] / new_documents[]  (pictures[] / documents[], as on create, also work)
+ * Files to remove:  remove_picture_ids[] / remove_document_ids[]
+ *                   (also accepted: "3,5", "[3,5]" or a single id)
+ *
+ * Every file key may be sent with or without [] for a single file.
+ */
 class UpdateMemoryRequest extends FormRequest
 {
+    private const FILE_KEYS = ['new_pictures', 'pictures', 'new_documents', 'documents'];
+
+    private const ID_KEYS = ['remove_picture_ids', 'remove_document_ids'];
+
     public function authorize(): bool
     {
         return true;
     }
 
+    /** Normalize single files and id strings to arrays before validating. */
+    public function validationData(): array
+    {
+        $data = $this->all();
+
+        foreach (self::FILE_KEYS as $key) {
+            if (($data[$key] ?? null) instanceof UploadedFile) {
+                $data[$key] = [$data[$key]];
+            }
+        }
+
+        foreach (self::ID_KEYS as $key) {
+            if (array_key_exists($key, $data)) {
+                $data[$key] = self::ids($data[$key]);
+            }
+        }
+
+        return $data;
+    }
+
     public function rules(): array
     {
+        $memoryId = (int) $this->input('id');
+
         return [
             'id' => ['required', 'integer', 'exists:memories,id'],
             'name' => ['sometimes', 'nullable', 'string', 'max:255', 'regex:'.ValidationPatterns::SAFE_TEXT],
@@ -23,13 +60,18 @@ class UpdateMemoryRequest extends FormRequest
 
             'new_pictures' => ['sometimes', 'array'],
             'new_pictures.*' => ['image', 'max:4096'],
+            'pictures' => ['sometimes', 'array'],
+            'pictures.*' => ['image', 'max:4096'],
             'new_documents' => ['sometimes', 'array'],
             'new_documents.*' => ['file', 'mimes:pdf,doc,docx,jpg,jpeg,png', 'max:8192'],
+            'documents' => ['sometimes', 'array'],
+            'documents.*' => ['file', 'mimes:pdf,doc,docx,jpg,jpeg,png', 'max:8192'],
 
+            // Must belong to THIS memory, so a wrong id is reported instead of silently skipped.
             'remove_picture_ids' => ['sometimes', 'array'],
-            'remove_picture_ids.*' => ['integer', 'exists:memory_photos,id'],
+            'remove_picture_ids.*' => ['integer', Rule::exists('memory_photos', 'id')->where('memory_id', $memoryId)],
             'remove_document_ids' => ['sometimes', 'array'],
-            'remove_document_ids.*' => ['integer', 'exists:memory_documents,id'],
+            'remove_document_ids.*' => ['integer', Rule::exists('memory_documents', 'id')->where('memory_id', $memoryId)],
         ];
     }
 
@@ -38,7 +80,59 @@ class UpdateMemoryRequest extends FormRequest
         return [
             '*.regex' => 'This field may not contain < or > characters.',
             'new_pictures.*.image' => 'Each picture must be a valid image file.',
+            'pictures.*.image' => 'Each picture must be a valid image file.',
             'new_documents.*.mimes' => 'Each document must be a pdf, doc, docx, jpg, jpeg or png file.',
+            'documents.*.mimes' => 'Each document must be a pdf, doc, docx, jpg, jpeg or png file.',
+            'remove_picture_ids.*.exists' => 'Picture :input does not belong to this memory.',
+            'remove_document_ids.*.exists' => 'Document :input does not belong to this memory.',
         ];
+    }
+
+    /** New files from both the update keys and the create keys. */
+    public function newPictures(): array
+    {
+        $data = $this->validated();
+
+        return [...($data['new_pictures'] ?? []), ...($data['pictures'] ?? [])];
+    }
+
+    public function newDocuments(): array
+    {
+        $data = $this->validated();
+
+        return [...($data['new_documents'] ?? []), ...($data['documents'] ?? [])];
+    }
+
+    /** Accepts [3, 5], ["3,5"], "3,5", "[3,5]" or 3. */
+    private static function ids(mixed $value): mixed
+    {
+        if (is_int($value)) {
+            return [$value];
+        }
+
+        if (is_string($value)) {
+            $value = trim($value);
+
+            if (str_starts_with($value, '[')) {
+                $decoded = json_decode($value, true);
+
+                if (is_array($decoded)) {
+                    return self::ids($decoded);
+                }
+            }
+
+            $value = [$value];
+        }
+
+        if (! is_array($value)) {
+            return $value;
+        }
+
+        return collect($value)
+            ->flatMap(fn ($item) => is_string($item) ? explode(',', $item) : [$item])
+            ->map(fn ($item) => is_string($item) ? trim($item) : $item)
+            ->filter(fn ($item) => $item !== null && $item !== '')
+            ->values()
+            ->all();
     }
 }

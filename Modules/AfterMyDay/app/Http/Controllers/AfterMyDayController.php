@@ -185,8 +185,8 @@ class AfterMyDayController extends Controller
         $memory = $this->afterMyDayService->updateMemory(
             $memory,
             $data,
-            $request->file('new_pictures', []),
-            $request->file('new_documents', []),
+            $request->newPictures(),
+            $request->newDocuments(),
             $data['remove_picture_ids'] ?? [],
             $data['remove_document_ids'] ?? []
         );
