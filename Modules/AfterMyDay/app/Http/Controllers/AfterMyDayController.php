@@ -51,6 +51,8 @@ class AfterMyDayController extends Controller
 
         if ($request->hasFile('photo')) {
             $notice = $this->afterMyDayService->uploadDeathNoticePhoto($notice, $request->file('photo'));
+        } elseif ($request->boolean('remove_photo')) {
+            $notice = $this->afterMyDayService->deleteDeathNoticePhoto($notice);
         }
 
         if ($request->hasFile('notice_image')) {

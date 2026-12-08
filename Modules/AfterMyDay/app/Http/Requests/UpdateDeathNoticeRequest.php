@@ -19,6 +19,7 @@ class UpdateDeathNoticeRequest extends FormRequest
             'obituary_media_preference' => ['sometimes', 'nullable', 'string', 'max:255', 'regex:'.ValidationPatterns::SAFE_TEXT],
             'symbol' => ['sometimes', 'nullable', 'string', 'max:255', 'regex:'.ValidationPatterns::CODE],
             'photo' => ['sometimes', 'nullable', 'image', 'max:4096'],
+            'remove_photo' => ['sometimes', 'boolean'],
             'full_name' => ['sometimes', 'nullable', 'string', 'max:255', 'regex:'.ValidationPatterns::NAME],
             'introduction' => ['sometimes', 'nullable', 'string', 'max:160', 'regex:'.ValidationPatterns::SAFE_TEXT],
             'job_title' => ['sometimes', 'nullable', 'string', 'max:255', 'regex:'.ValidationPatterns::SAFE_TEXT],

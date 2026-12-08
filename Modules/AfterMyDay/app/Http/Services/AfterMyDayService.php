@@ -51,7 +51,7 @@ class AfterMyDayService
     public function updateDeathNotice(DeathNotice $notice, array $data): DeathNotice
     {
         return DB::transaction(function () use ($notice, $data) {
-            $notice->update(collect($data)->except(['relatives', 'photo', 'notice_image'])->all());
+            $notice->update(collect($data)->except(['relatives', 'photo', 'notice_image', 'remove_photo'])->all());
 
             if (array_key_exists('relatives', $data)) {
                 $notice->relatives()->delete();
@@ -72,6 +72,17 @@ class AfterMyDayService
     public function uploadDeathNoticePhoto(DeathNotice $notice, UploadedFile $file): DeathNotice
     {
         return $this->replaceDeathNoticeFile($notice, 'photo_path', $file, 'death-notice-photos');
+    }
+
+    /** Remove the death notice photo: the file in storage and the column. */
+    public function deleteDeathNoticePhoto(DeathNotice $notice): DeathNotice
+    {
+        if ($notice->photo_path) {
+            Storage::disk('public')->delete($notice->photo_path);
+            $notice->update(['photo_path' => null]);
+        }
+
+        return $notice->fresh();
     }
 
     /**
