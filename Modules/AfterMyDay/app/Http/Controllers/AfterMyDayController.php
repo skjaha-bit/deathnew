@@ -135,6 +135,8 @@ class AfterMyDayController extends Controller
 
         if ($request->hasFile('resume')) {
             $achievement = $this->afterMyDayService->uploadLifetimeAchievementResume($achievement, $request->file('resume'));
+        } elseif ($request->boolean('remove_resume')) {
+            $achievement = $this->afterMyDayService->deleteLifetimeAchievementResume($achievement);
         }
 
         return $this->success($this->formatLifetimeAchievement($achievement), 'Lifetime achievement updated.');

@@ -155,7 +155,7 @@ class AfterMyDayService
     {
         return DB::transaction(function () use ($achievement, $data) {
             $achievement->update(
-                collect($data)->except(['educations', 'spouses', 'children', 'grandchildren', 'resume'])->all()
+                collect($data)->except(['educations', 'spouses', 'children', 'grandchildren', 'resume', 'remove_resume'])->all()
             );
 
             if (array_key_exists('educations', $data)) {
@@ -220,6 +220,17 @@ class AfterMyDayService
 
         $path = $file->store('lifetime-achievements/'.$achievement->user_id.'/resume', 'public');
         $achievement->update(['resume_path' => $path]);
+
+        return $achievement->fresh(['educations', 'spouses', 'children', 'grandchildren']);
+    }
+
+    /** Remove the lifetime achievement resume: the file in storage and the column. */
+    public function deleteLifetimeAchievementResume(LifetimeAchievement $achievement): LifetimeAchievement
+    {
+        if ($achievement->resume_path) {
+            Storage::disk('public')->delete($achievement->resume_path);
+            $achievement->update(['resume_path' => null]);
+        }
 
         return $achievement->fresh(['educations', 'spouses', 'children', 'grandchildren']);
     }

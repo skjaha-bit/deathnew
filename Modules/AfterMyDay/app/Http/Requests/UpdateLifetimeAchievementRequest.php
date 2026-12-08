@@ -26,6 +26,7 @@ class UpdateLifetimeAchievementRequest extends FormRequest
             'personal_information' => $this->safeText(),
             'another_thing' => $this->safeText(),
             'resume' => ['sometimes', 'nullable', 'file', 'mimes:pdf,doc,docx', 'max:8192'],
+            'remove_resume' => ['sometimes', 'boolean'],
 
             'educations' => ['sometimes', 'nullable', 'array'],
             'educations.*.school_or_university' => ['nullable', 'string', 'max:255', 'regex:'.ValidationPatterns::ORG_NAME],
