@@ -18,7 +18,8 @@ class UpdateDeathNoticeRequest extends FormRequest
             'preference' => ['sometimes', 'nullable', 'string', 'in:yes,no,relatives_choose'],
             'obituary_media_preference' => ['sometimes', 'nullable', 'string', 'max:255', 'regex:'.ValidationPatterns::SAFE_TEXT],
             'symbol' => ['sometimes', 'nullable', 'string', 'max:255', 'regex:'.ValidationPatterns::CODE],
-            'photo' => ['sometimes', 'nullable', 'image', 'max:4096'],
+            // Same rule as the My Pages profile photo (avatar): jpeg/png/gif/webp, max 4 MB.
+            'photo' => ['sometimes', 'nullable', 'image', 'mimes:jpeg,jpg,png,gif,webp', 'max:4096'],
             'remove_photo' => ['sometimes', 'boolean'],
             'full_name' => ['sometimes', 'nullable', 'string', 'max:255', 'regex:'.ValidationPatterns::NAME],
             'introduction' => ['sometimes', 'nullable', 'string', 'max:160', 'regex:'.ValidationPatterns::SAFE_TEXT],
@@ -41,6 +42,8 @@ class UpdateDeathNoticeRequest extends FormRequest
     {
         return [
             '*.regex' => 'This field may not contain < or > characters.',
+            'photo.max' => 'The photo may not be larger than 4 MB.',
+            'photo.mimes' => 'The photo must be a jpeg, jpg, png, gif or webp file.',
             'full_name.regex' => 'The name may only contain letters, spaces, apostrophes, hyphens and periods.',
             'relatives.*.name.regex' => 'The name may only contain letters, spaces, apostrophes, hyphens and periods.',
         ];
