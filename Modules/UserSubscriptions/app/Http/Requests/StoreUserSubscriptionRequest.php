@@ -19,7 +19,7 @@ class StoreUserSubscriptionRequest extends FormRequest
             'name' => ['required', 'string', 'max:255', 'regex:'.ValidationPatterns::ORG_NAME],
             'associated_email' => ['nullable', 'string', 'email:rfc,filter', 'max:255'],
             'billing_cycle' => ['nullable', 'string', 'in:monthly,annual'],
-            'amount' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:9999999999999.99'],
+            'amount' => ['bail', 'required', 'numeric', 'decimal:0,2', 'min:0', 'max:9999999999999.99'],
             'power_of_attorney_termination' => ['nullable', 'boolean'],
         ];
     }

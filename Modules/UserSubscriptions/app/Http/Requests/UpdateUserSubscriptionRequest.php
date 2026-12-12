@@ -20,7 +20,7 @@ class UpdateUserSubscriptionRequest extends FormRequest
             'name' => ['sometimes', 'required', 'string', 'max:255', 'regex:'.ValidationPatterns::ORG_NAME],
             'associated_email' => ['sometimes', 'nullable', 'string', 'email:rfc,filter', 'max:255'],
             'billing_cycle' => ['sometimes', 'nullable', 'string', 'in:monthly,annual'],
-            'amount' => ['sometimes', 'required', 'numeric', 'decimal:0,2', 'min:0', 'max:9999999999999.99'],
+            'amount' => ['bail', 'sometimes', 'required', 'numeric', 'decimal:0,2', 'min:0', 'max:9999999999999.99'],
             'power_of_attorney_termination' => ['sometimes', 'nullable', 'boolean'],
         ];
     }
