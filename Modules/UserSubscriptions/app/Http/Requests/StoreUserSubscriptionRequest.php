@@ -28,7 +28,7 @@ class StoreUserSubscriptionRequest extends FormRequest
     {
         return [
             'name.regex' => 'The subscription name may only contain letters, digits, spaces, periods, commas, ampersands, apostrophes and hyphens.',
-            'amount.required' => 'Please enter a valid amount (numbers only).',
+            'amount.required' => 'Please enter a valid amount.',
             'amount.numeric' => 'The amount must be a valid price (numbers only).',
             'amount.decimal' => 'The amount may have at most 2 decimal places.',
         ];
