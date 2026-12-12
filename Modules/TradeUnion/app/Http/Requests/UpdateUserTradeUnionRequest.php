@@ -23,7 +23,7 @@ class UpdateUserTradeUnionRequest extends FormRequest
             }
 
             $saved = UserTradeUnion::query()->find($this->input('id'))
-                ?->only(['from_month', 'from_year', 'to_month', 'to_year', 'still_in_payment']) ?? [];
+                ?->only(['trade_union_id', 'union_name', 'from_month', 'from_year', 'to_month', 'to_year', 'still_in_payment']) ?? [];
 
             $this->checkPaymentPeriod($validator, $saved);
         }];

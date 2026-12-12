@@ -5,7 +5,7 @@ namespace Modules\TradeUnion\Http\Requests\Concerns;
 use Illuminate\Validation\Validator;
 
 /**
- * Payment period rules for a user's trade union: "From" month/year are required, "To" month/year
+ * A trade union (from the list or by name) is required. Payment period rules: "From" month/year are required, "To" month/year
  * are required unless still in payment, and "From" may not be later than "To".
  */
 trait ValidatesPaymentPeriod
@@ -55,6 +55,11 @@ trait ValidatesPaymentPeriod
         $stillInPayment = $this->has('still_in_payment')
             ? $this->boolean('still_in_payment')
             : (bool) ($saved['still_in_payment'] ?? false);
+
+        if (! $validator->errors()->hasAny(['trade_union_id', 'union_name'])
+            && ! $filled($value('trade_union_id')) && ! $filled($value('union_name'))) {
+            $validator->errors()->add('trade_union_id', 'Please select a trade union.');
+        }
 
         $required = ['from_month' => 'Please select the "From" month.', 'from_year' => 'Please enter the "From" year.'];
 
