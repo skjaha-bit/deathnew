@@ -15,8 +15,8 @@ class StoreMemoryRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['nullable', 'string', 'max:255', 'regex:'.ValidationPatterns::SAFE_TEXT],
-            'date_of_memory' => ['nullable', 'date', 'before_or_equal:today'],
+            'name' => ['required', 'string', 'max:255', 'regex:'.ValidationPatterns::SAFE_TEXT],
+            'date_of_memory' => ['required', 'date', 'before_or_equal:today'],
             'description' => ['nullable', 'string', 'max:2000', 'regex:'.ValidationPatterns::SAFE_TEXT],
             'location_notes' => ['nullable', 'string', 'max:2000', 'regex:'.ValidationPatterns::SAFE_TEXT],
 
@@ -32,6 +32,8 @@ class StoreMemoryRequest extends FormRequest
     {
         return [
             '*.regex' => 'This field may not contain < or > characters.',
+            'name.required' => 'Please enter the name of the memory.',
+            'date_of_memory.required' => 'Please enter the date of the memory.',
             'pictures.*.image' => 'Each picture must be a valid image file.',
             'pictures.*.mimes' => 'Each picture must be a jpeg, jpg, png, gif or webp file.',
             'pictures.*.max' => 'Each picture may not be larger than 4 MB.',

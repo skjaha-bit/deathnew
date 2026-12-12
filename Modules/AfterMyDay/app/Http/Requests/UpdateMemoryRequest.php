@@ -53,8 +53,8 @@ class UpdateMemoryRequest extends FormRequest
 
         return [
             'id' => ['required', 'integer', 'exists:memories,id'],
-            'name' => ['sometimes', 'nullable', 'string', 'max:255', 'regex:'.ValidationPatterns::SAFE_TEXT],
-            'date_of_memory' => ['sometimes', 'nullable', 'date', 'before_or_equal:today'],
+            'name' => ['sometimes', 'required', 'string', 'max:255', 'regex:'.ValidationPatterns::SAFE_TEXT],
+            'date_of_memory' => ['sometimes', 'required', 'date', 'before_or_equal:today'],
             'description' => ['sometimes', 'nullable', 'string', 'max:2000', 'regex:'.ValidationPatterns::SAFE_TEXT],
             'location_notes' => ['sometimes', 'nullable', 'string', 'max:2000', 'regex:'.ValidationPatterns::SAFE_TEXT],
 
@@ -80,6 +80,8 @@ class UpdateMemoryRequest extends FormRequest
     {
         return [
             '*.regex' => 'This field may not contain < or > characters.',
+            'name.required' => 'Please enter the name of the memory.',
+            'date_of_memory.required' => 'Please enter the date of the memory.',
             'new_pictures.*.image' => 'Each picture must be a valid image file.',
             'pictures.*.image' => 'Each picture must be a valid image file.',
             'new_pictures.*.mimes' => 'Each picture must be a jpeg, jpg, png, gif or webp file.',
