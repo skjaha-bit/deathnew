@@ -20,12 +20,12 @@ class SaveInheritanceMatterRequest extends FormRequest
             'will_file' => ['sometimes', 'nullable', 'file', 'mimes:pdf,jpg,jpeg,png,doc,docx', 'max:5120'],
             'notes' => ['sometimes', 'nullable', 'string', 'max:2000', 'regex:'.ValidationPatterns::SAFE_TEXT],
 
-            'agents' => ['sometimes', 'nullable', 'array'],
-            'agents.*.name' => ['required_with:agents', 'string', 'max:255', 'regex:'.ValidationPatterns::NAME],
-            'agents.*.phone' => ['nullable', 'string', 'max:20', 'regex:/^\+?[0-9\s\-]{4,20}$/'],
-            'agents.*.email' => ['nullable', 'string', 'email:rfc,filter', 'max:255'],
-            'agents.*.social_security_number' => ['nullable', 'string', 'regex:'.ValidationPatterns::KENNITALA],
-            'agents.*.address' => ['nullable', 'string', 'max:255', 'regex:'.ValidationPatterns::SAFE_TEXT],
+            'agents' => ['sometimes', 'array', 'min:1'],
+            'agents.*.name' => ['required', 'string', 'max:255', 'regex:'.ValidationPatterns::NAME],
+            'agents.*.phone' => ['required', 'string', 'max:20', 'regex:/^\+?[0-9\s\-]{4,20}$/'],
+            'agents.*.email' => ['required', 'string', 'email:rfc,filter', 'max:255'],
+            'agents.*.social_security_number' => ['required', 'string', 'regex:'.ValidationPatterns::KENNITALA],
+            'agents.*.address' => ['required', 'string', 'max:255', 'regex:'.ValidationPatterns::SAFE_TEXT],
         ];
     }
 
@@ -36,6 +36,12 @@ class SaveInheritanceMatterRequest extends FormRequest
             'agents.*.name.regex' => 'The name may only contain letters, spaces, apostrophes, hyphens and periods.',
             'agents.*.phone.regex' => 'The phone number format is invalid.',
             'agents.*.social_security_number.regex' => 'The social security number must be a valid kennitala.',
+            'agents.min' => 'Please add at least one executor.',
+            'agents.*.name.required' => 'Please enter the executor\'s name.',
+            'agents.*.phone.required' => 'Please enter the agent\'s phone number.',
+            'agents.*.email.required' => 'Please enter the agent\'s email address.',
+            'agents.*.social_security_number.required' => 'Please enter the social security number.',
+            'agents.*.address.required' => 'Please enter the agent\'s address.',
         ];
     }
 }
