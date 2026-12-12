@@ -3,10 +3,32 @@
 namespace Modules\TradeUnion\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Validator;
 use Modules\Core\Support\ValidationPatterns;
+use Modules\TradeUnion\Http\Requests\Concerns\ValidatesPaymentPeriod;
+use Modules\TradeUnion\Models\UserTradeUnion;
 
 class UpdateUserTradeUnionRequest extends FormRequest
 {
+    use ValidatesPaymentPeriod;
+
+    /**
+     * Fields left out of the request are checked against the saved entry.
+     */
+    public function after(): array
+    {
+        return [function (Validator $validator) {
+            if ($validator->errors()->has('id')) {
+                return;
+            }
+
+            $saved = UserTradeUnion::query()->find($this->input('id'))
+                ?->only(['from_month', 'from_year', 'to_month', 'to_year', 'still_in_payment']) ?? [];
+
+            $this->checkPaymentPeriod($validator, $saved);
+        }];
+    }
+
     public function authorize(): bool
     {
         return true;
@@ -18,9 +40,9 @@ class UpdateUserTradeUnionRequest extends FormRequest
             'id' => ['required', 'integer', 'exists:user_trade_unions,id'],
             'trade_union_id' => ['sometimes', 'nullable', 'integer', 'exists:trade_unions,id'],
             'union_name' => ['sometimes', 'nullable', 'string', 'max:255', 'regex:'.ValidationPatterns::ORG_NAME],
-            'from_month' => ['sometimes', 'nullable', 'string', 'max:20', 'regex:/^(0?[1-9]|1[0-2]|\p{L}+\.?)$/u'],
+            'from_month' => ['sometimes', 'nullable', 'string', 'max:20', $this->monthRule()],
             'from_year' => ['sometimes', 'nullable', 'string', 'regex:'.ValidationPatterns::YEAR],
-            'to_month' => ['sometimes', 'nullable', 'string', 'max:20', 'regex:/^(0?[1-9]|1[0-2]|\p{L}+\.?)$/u'],
+            'to_month' => ['sometimes', 'nullable', 'string', 'max:20', $this->monthRule()],
             'to_year' => ['sometimes', 'nullable', 'string', 'regex:'.ValidationPatterns::YEAR],
             'still_in_payment' => ['sometimes', 'nullable', 'boolean'],
             'department_contact' => ['sometimes', 'nullable', 'string', 'max:255', 'regex:'.ValidationPatterns::NAME],

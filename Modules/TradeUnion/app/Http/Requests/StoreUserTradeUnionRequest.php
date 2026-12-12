@@ -3,10 +3,19 @@
 namespace Modules\TradeUnion\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Validator;
 use Modules\Core\Support\ValidationPatterns;
+use Modules\TradeUnion\Http\Requests\Concerns\ValidatesPaymentPeriod;
 
 class StoreUserTradeUnionRequest extends FormRequest
 {
+    use ValidatesPaymentPeriod;
+
+    public function after(): array
+    {
+        return [fn (Validator $validator) => $this->checkPaymentPeriod($validator)];
+    }
+
     public function authorize(): bool
     {
         return true;
@@ -17,9 +26,9 @@ class StoreUserTradeUnionRequest extends FormRequest
         return [
             'trade_union_id' => ['nullable', 'integer', 'exists:trade_unions,id'],
             'union_name' => ['nullable', 'string', 'max:255', 'regex:'.ValidationPatterns::ORG_NAME],
-            'from_month' => ['nullable', 'string', 'max:20', 'regex:/^(0?[1-9]|1[0-2]|\p{L}+\.?)$/u'],
+            'from_month' => ['nullable', 'string', 'max:20', $this->monthRule()],
             'from_year' => ['nullable', 'string', 'regex:'.ValidationPatterns::YEAR],
-            'to_month' => ['nullable', 'string', 'max:20', 'regex:/^(0?[1-9]|1[0-2]|\p{L}+\.?)$/u'],
+            'to_month' => ['nullable', 'string', 'max:20', $this->monthRule()],
             'to_year' => ['nullable', 'string', 'regex:'.ValidationPatterns::YEAR],
             'still_in_payment' => ['nullable', 'boolean'],
             'department_contact' => ['nullable', 'string', 'max:255', 'regex:'.ValidationPatterns::NAME],
