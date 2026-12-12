@@ -18,6 +18,15 @@ class SaveInheritanceMatterRequest extends FormRequest
      */
     protected function prepareForValidation(): void
     {
+        // Multipart clients may send agents as a JSON string.
+        if (is_string($this->input('agents'))) {
+            $decoded = json_decode($this->input('agents'), true);
+
+            if (is_array($decoded)) {
+                $this->merge(['agents' => $decoded]);
+            }
+        }
+
         if (! is_array($this->input('agents'))) {
             return;
         }
