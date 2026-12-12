@@ -18,6 +18,12 @@ class SaveInheritanceMatterRequest extends FormRequest
      */
     protected function prepareForValidation(): void
     {
+        // The page saves the whole form; when every agent is blank it leaves `agents` out
+        // entirely, which must clear the saved agents rather than keep them.
+        if (! $this->has('agents')) {
+            $this->merge(['agents' => []]);
+        }
+
         // Multipart clients may send agents as a JSON string.
         if (is_string($this->input('agents'))) {
             $decoded = json_decode($this->input('agents'), true);
