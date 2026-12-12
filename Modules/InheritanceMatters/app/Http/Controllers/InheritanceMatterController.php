@@ -26,6 +26,13 @@ class InheritanceMatterController extends Controller
     public function save(SaveInheritanceMatterRequest $request)
     {
         $matter = $this->inheritanceMatterService->getOrCreateForUser($request->user()->id);
+
+        if ($request->isClear()) {
+            $matter = $this->inheritanceMatterService->clear($matter);
+
+            return $this->success($this->formatInheritanceMatter($matter), 'Inheritance matters cleared.');
+        }
+
         $matter = $this->inheritanceMatterService->save($matter, $request->validated(), $request->file('will_file'));
 
         return $this->success($this->formatInheritanceMatter($matter), 'Inheritance matters saved.');

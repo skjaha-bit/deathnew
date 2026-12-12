@@ -2,6 +2,8 @@
 
 namespace Modules\AfterMyDay\Http\Requests;
 
+use Modules\AfterMyDay\Http\Requests\Concerns\SupportsClear;
+
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\Rule;
@@ -18,6 +20,8 @@ use Modules\Core\Support\ValidationPatterns;
  */
 class UpdateMemoryRequest extends FormRequest
 {
+    use SupportsClear;
+
     private const FILE_KEYS = ['new_pictures', 'pictures', 'new_documents', 'documents'];
 
     private const ID_KEYS = ['remove_picture_ids', 'remove_document_ids'];

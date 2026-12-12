@@ -307,6 +307,71 @@ class AfterMyDayService
         return $memory->fresh(['photos', 'documents']);
     }
 
+    /*
+     * clear=1: wipe a page. The record is deleted with its child rows and files, then a fresh
+     * one is created so the page gets the database defaults back.
+     */
+
+    public function clearDeathNotice(DeathNotice $notice): DeathNotice
+    {
+        return DB::transaction(function () use ($notice) {
+            $this->deleteFiles([$notice->photo_path, $notice->notice_image_path]);
+            $notice->relatives()->delete();
+            $notice->delete();
+
+            return $this->getOrCreateDeathNoticeForUser($notice->user_id)->fresh();
+        });
+    }
+
+    public function clearFuneral(Funeral $funeral): Funeral
+    {
+        return DB::transaction(function () use ($funeral) {
+            $funeral->music()->delete();
+            $funeral->delete();
+
+            return $this->getOrCreateFuneralForUser($funeral->user_id)->refresh();
+        });
+    }
+
+    public function clearFarewellDrink(FarewellDrink $farewellDrink): FarewellDrink
+    {
+        return DB::transaction(function () use ($farewellDrink) {
+            $farewellDrink->delete();
+
+            return $this->getOrCreateFarewellDrinkForUser($farewellDrink->user_id)->refresh();
+        });
+    }
+
+    public function clearLifetimeAchievement(LifetimeAchievement $achievement): LifetimeAchievement
+    {
+        return DB::transaction(function () use ($achievement) {
+            $this->deleteFiles([$achievement->resume_path]);
+            $achievement->educations()->delete();
+            $achievement->spouses()->delete();
+            $achievement->children()->delete();
+            $achievement->grandchildren()->delete();
+            $achievement->delete();
+
+            return $this->getOrCreateLifetimeAchievementForUser($achievement->user_id)->refresh();
+        });
+    }
+
+    /** Delete every memory of the user, with all pictures and documents. */
+    public function clearMemories(int $userId): void
+    {
+        DB::transaction(function () use ($userId) {
+            Memory::query()->where('user_id', $userId)->with(['photos', 'documents'])->get()
+                ->each(fn (Memory $memory) => $this->deleteMemory($memory));
+        });
+    }
+
+    private function deleteFiles(array $paths): void
+    {
+        foreach (array_filter($paths) as $path) {
+            Storage::disk('public')->delete($path);
+        }
+    }
+
     public function deleteMemory(Memory $memory): bool
     {
         foreach ($memory->photos as $photo) {

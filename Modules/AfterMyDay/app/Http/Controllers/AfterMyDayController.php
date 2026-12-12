@@ -47,6 +47,11 @@ class AfterMyDayController extends Controller
     public function update(UpdateDeathNoticeRequest $request)
     {
         $notice = $this->afterMyDayService->getOrCreateDeathNoticeForUser($request->user()->id);
+
+        if ($request->isClear()) {
+            return $this->success($this->formatDeathNotice($this->afterMyDayService->clearDeathNotice($notice)), 'Death notice cleared.');
+        }
+
         $notice = $this->afterMyDayService->updateDeathNotice($notice, $request->validated());
 
         if ($request->hasFile('photo')) {
@@ -101,6 +106,11 @@ class AfterMyDayController extends Controller
     public function updateFuneral(UpdateFuneralRequest $request)
     {
         $funeral = $this->afterMyDayService->getOrCreateFuneralForUser($request->user()->id);
+
+        if ($request->isClear()) {
+            return $this->success($this->formatFuneral($this->afterMyDayService->clearFuneral($funeral)), 'Funeral wishes cleared.');
+        }
+
         $funeral = $this->afterMyDayService->updateFuneral($funeral, $request->validated());
 
         return $this->success($this->formatFuneral($funeral), 'Funeral wishes updated.');
@@ -116,6 +126,11 @@ class AfterMyDayController extends Controller
     public function updateFarewellDrink(UpdateFarewellDrinkRequest $request)
     {
         $farewellDrink = $this->afterMyDayService->getOrCreateFarewellDrinkForUser($request->user()->id);
+
+        if ($request->isClear()) {
+            return $this->success($this->formatFarewellDrink($this->afterMyDayService->clearFarewellDrink($farewellDrink)), 'Farewell drink cleared.');
+        }
+
         $farewellDrink = $this->afterMyDayService->updateFarewellDrink($farewellDrink, $request->validated());
 
         return $this->success($this->formatFarewellDrink($farewellDrink), 'Farewell drink updated.');
@@ -131,6 +146,11 @@ class AfterMyDayController extends Controller
     public function updateLifetimeAchievement(UpdateLifetimeAchievementRequest $request)
     {
         $achievement = $this->afterMyDayService->getOrCreateLifetimeAchievementForUser($request->user()->id);
+
+        if ($request->isClear()) {
+            return $this->success($this->formatLifetimeAchievement($this->afterMyDayService->clearLifetimeAchievement($achievement)), 'Lifetime achievement cleared.');
+        }
+
         $achievement = $this->afterMyDayService->updateLifetimeAchievement($achievement, $request->validated());
 
         if ($request->hasFile('resume')) {
@@ -159,6 +179,10 @@ class AfterMyDayController extends Controller
 
     public function storeMemory(StoreMemoryRequest $request)
     {
+        if ($request->isClear()) {
+            return $this->clearMemories($request);
+        }
+
         $memory = $this->afterMyDayService->createMemory(
             $request->user()->id,
             $request->validated(),
@@ -167,6 +191,14 @@ class AfterMyDayController extends Controller
         );
 
         return $this->success($this->formatMemory($memory), 'Memory added.', 201);
+    }
+
+    /** clear=1 on add or update: delete every memory of the user. */
+    private function clearMemories(Request $request)
+    {
+        $this->afterMyDayService->clearMemories($request->user()->id);
+
+        return $this->success([], 'All memories cleared.');
     }
 
     public function showMemory(Request $request, Memory $memory)
@@ -180,6 +212,10 @@ class AfterMyDayController extends Controller
 
     public function updateMemory(UpdateMemoryRequest $request)
     {
+        if ($request->isClear()) {
+            return $this->clearMemories($request);
+        }
+
         $data = $request->validated();
 
         $memory = Memory::query()->findOrFail($data['id']);

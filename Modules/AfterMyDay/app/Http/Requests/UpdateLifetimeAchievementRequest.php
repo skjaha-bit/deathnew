@@ -2,11 +2,15 @@
 
 namespace Modules\AfterMyDay\Http\Requests;
 
+use Modules\AfterMyDay\Http\Requests\Concerns\SupportsClear;
+
 use Illuminate\Foundation\Http\FormRequest;
 use Modules\Core\Support\ValidationPatterns;
 
 class UpdateLifetimeAchievementRequest extends FormRequest
 {
+    use SupportsClear;
+
     public function authorize(): bool
     {
         return true;

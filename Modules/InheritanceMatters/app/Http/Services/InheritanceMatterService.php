@@ -14,6 +14,29 @@ class InheritanceMatterService
         return InheritanceMatter::query()->firstOrCreate(['user_id' => $userId]);
     }
 
+    /**
+     * Wipe everything on the page: agents, will details, notes and the uploaded will file.
+     */
+    public function clear(InheritanceMatter $matter): InheritanceMatter
+    {
+        return DB::transaction(function () use ($matter) {
+            if ($matter->will_file_path) {
+                Storage::disk('public')->delete($matter->will_file_path);
+            }
+
+            $matter->agents()->delete();
+
+            $matter->update([
+                'will_exists' => false,
+                'will_location' => null,
+                'will_file_path' => null,
+                'notes' => null,
+            ]);
+
+            return $matter->fresh('agents');
+        });
+    }
+
     public function save(InheritanceMatter $matter, array $data, ?UploadedFile $file = null): InheritanceMatter
     {
         return DB::transaction(function () use ($matter, $data, $file) {

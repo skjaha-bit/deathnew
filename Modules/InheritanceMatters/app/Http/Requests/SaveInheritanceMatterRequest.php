@@ -12,12 +12,22 @@ class SaveInheritanceMatterRequest extends FormRequest
         return true;
     }
 
+    /** clear=1 (or true): wipe the whole page; the other fields are ignored. */
+    public function isClear(): bool
+    {
+        return $this->boolean('clear');
+    }
+
     /**
      * Agent rows left completely blank are dropped, so the page can be saved empty.
      * An agent with any field filled in must have all of them.
      */
     protected function prepareForValidation(): void
     {
+        if ($this->isClear()) {
+            return;
+        }
+
         // The page saves the whole form; when every agent is blank it leaves `agents` out
         // entirely, which must clear the saved agents rather than keep them.
         if (! $this->has('agents')) {
@@ -58,6 +68,10 @@ class SaveInheritanceMatterRequest extends FormRequest
 
     public function rules(): array
     {
+        if ($this->isClear()) {
+            return ['clear' => ['boolean']];
+        }
+
         return [
             'will_exists' => ['sometimes', 'nullable', 'boolean'],
             'will_location' => ['sometimes', 'nullable', 'string', 'max:500', 'regex:'.ValidationPatterns::SAFE_TEXT],
