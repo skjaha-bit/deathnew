@@ -15,8 +15,8 @@ class StoreInsurancePolicyRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'insurance_company_id' => ['nullable', 'exists:insurance_companies,id'],
-            'type_ids' => ['nullable', 'array'],
+            'insurance_company_id' => ['required', 'exists:insurance_companies,id'],
+            'type_ids' => ['required', 'array', 'min:1'],
             'type_ids.*' => ['integer', 'exists:insurance_types,id'],
             'other_type_text' => ['nullable', 'string', 'max:255', 'regex:'.ValidationPatterns::SAFE_TEXT],
             'documents' => ['nullable', 'array'],
@@ -31,6 +31,9 @@ class StoreInsurancePolicyRequest extends FormRequest
             'documents.*.max' => 'Each document must be 25 MB or smaller.',
             'documents.*.mimes' => 'Documents must be PDF, JPG, PNG, DOC or DOCX files.',
             'other_type_text.regex' => 'This field may not contain < or > characters.',
+            'insurance_company_id.required' => 'Please select an insurance company.',
+            'type_ids.required' => 'Please select at least one type of insurance.',
+            'type_ids.min' => 'Please select at least one type of insurance.',
         ];
     }
 }
