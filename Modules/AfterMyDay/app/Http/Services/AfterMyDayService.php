@@ -40,7 +40,7 @@ class AfterMyDayService
      */
     public function funeralServiceTypeOptions(): Collection
     {
-        return FuneralServiceType::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'name_is']);
+        return FuneralServiceType::query()->where('is_active', true)->orderBy('id')->get(['id', 'name', 'name_is']);
     }
 
     public function getOrCreateDeathNoticeForUser(int $userId): DeathNotice
