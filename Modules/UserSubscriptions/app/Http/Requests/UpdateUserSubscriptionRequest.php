@@ -20,7 +20,7 @@ class UpdateUserSubscriptionRequest extends FormRequest
             'name' => ['sometimes', 'required', 'string', 'max:255', 'regex:'.ValidationPatterns::ORG_NAME],
             'associated_email' => ['sometimes', 'nullable', 'string', 'email:rfc,filter', 'max:255'],
             'billing_cycle' => ['sometimes', 'nullable', 'string', 'in:monthly,annual'],
-            'amount' => ['sometimes', 'nullable', 'numeric', 'min:0'],
+            'amount' => ['sometimes', 'nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:9999999999999.99'],
             'power_of_attorney_termination' => ['sometimes', 'nullable', 'boolean'],
         ];
     }
@@ -29,6 +29,8 @@ class UpdateUserSubscriptionRequest extends FormRequest
     {
         return [
             'name.regex' => 'The subscription name may only contain letters, digits, spaces, periods, commas, ampersands, apostrophes and hyphens.',
+            'amount.numeric' => 'The amount must be a valid price (numbers only).',
+            'amount.decimal' => 'The amount may have at most 2 decimal places.',
         ];
     }
 }
