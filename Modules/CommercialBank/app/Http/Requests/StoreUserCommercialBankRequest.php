@@ -26,15 +26,15 @@ class StoreUserCommercialBankRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'bank_id' => ['nullable', 'exists:banks,id'],
+            'bank_id' => ['required', 'exists:banks,id'],
             'swift' => ['nullable', 'required_if:bank_id,'.Bank::SWIFT_REQUIRED_ID, 'string', 'max:34', 'regex:/^[A-Za-z0-9]+$/'],
             'loan_type_id' => ['nullable', 'exists:loan_types,id'],
             'bank_vault' => ['nullable', 'boolean'],
             'notes_text' => ['nullable', 'string', 'max:2000', 'regex:'.ValidationPatterns::SAFE_TEXT],
 
-            'accounts' => ['nullable', 'array'],
-            'accounts.*.account_type_id' => ['nullable', 'exists:account_types,id'],
-            'accounts.*.account_number' => ['nullable', 'string', 'max:64', 'regex:'.ValidationPatterns::CODE],
+            'accounts' => ['required', 'array', 'min:1'],
+            'accounts.*.account_type_id' => ['required', 'exists:account_types,id'],
+            'accounts.*.account_number' => ['required', 'string', 'max:64', 'regex:'.ValidationPatterns::CODE],
             'accounts.*.swift_iban' => ['nullable', 'string', 'max:34', 'regex:/^[A-Za-z0-9]{5,34}$/'],
             'accounts.*.is_joint' => ['nullable', 'boolean'],
             'accounts.*.joint_holder_name' => ['nullable', 'required_if_accepted:accounts.*.is_joint', 'string', 'max:255', 'regex:'.ValidationPatterns::NAME],
@@ -50,6 +50,11 @@ class StoreUserCommercialBankRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'bank_id.required' => 'Please select your bank.',
+            'accounts.required' => 'Please add at least one account.',
+            'accounts.min' => 'Please add at least one account.',
+            'accounts.*.account_type_id.required' => 'Please select the account type.',
+            'accounts.*.account_number.required' => 'Please enter the account number.',
             'swift.required_if' => 'Enter the SWIFT code for this bank.',
             'swift.regex' => 'SWIFT code may only contain letters and digits.',
             'accounts.*.swift_iban.regex' => 'SWIFT/IBAN must be 5-34 letters or digits, no spaces or symbols.',
