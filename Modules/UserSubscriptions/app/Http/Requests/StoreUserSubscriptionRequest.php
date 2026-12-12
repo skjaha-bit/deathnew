@@ -15,9 +15,9 @@ class StoreUserSubscriptionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'subscription_type_id' => ['nullable', 'integer', 'exists:subscription_types,id'],
+            'subscription_type_id' => ['required', 'integer', 'exists:subscription_types,id'],
             'name' => ['required', 'string', 'max:255', 'regex:'.ValidationPatterns::ORG_NAME],
-            'associated_email' => ['nullable', 'string', 'email:rfc,filter', 'max:255'],
+            'associated_email' => ['required', 'string', 'email:rfc,filter', 'max:255'],
             'billing_cycle' => ['nullable', 'string', 'in:monthly,annual'],
             'amount' => ['bail', 'required', 'numeric', 'decimal:0,2', 'min:0', 'max:9999999999999.99'],
             'power_of_attorney_termination' => ['nullable', 'boolean'],
@@ -28,6 +28,8 @@ class StoreUserSubscriptionRequest extends FormRequest
     {
         return [
             'name.regex' => 'The subscription name may only contain letters, digits, spaces, periods, commas, ampersands, apostrophes and hyphens.',
+            'subscription_type_id.required' => 'Please select the type of subscription.',
+            'associated_email.required' => 'Please enter the associated email.',
             'amount.required' => 'Please enter a valid amount.',
             'amount.numeric' => 'The amount must be a valid price (numbers only).',
             'amount.decimal' => 'The amount may have at most 2 decimal places.',
