@@ -52,7 +52,7 @@ class UpdatePropertyRequest extends FormRequest
 
             'lender' => ['sometimes', 'nullable', 'string', 'max:255', 'regex:'.ValidationPatterns::ORG_NAME],
             'loan_number' => ['sometimes', 'nullable', 'string', 'max:64', 'regex:'.ValidationPatterns::CODE],
-            'loan_outstanding_balance' => ['sometimes', 'bail', 'nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:9999999999999.99'],
+            'loan_outstanding_balance' => ['sometimes', 'bail', 'nullable', 'numeric', 'integer', 'min:0', 'max:9999999999999'],
             'loan_type_id' => ['sometimes', 'nullable', 'integer', 'exists:loan_types,id'],
             'insurance_company_id' => ['sometimes', 'nullable', 'integer', 'exists:insurance_companies,id'],
             'policy_number' => ['sometimes', 'nullable', 'string', 'max:64', 'regex:'.ValidationPatterns::CODE],
@@ -76,7 +76,7 @@ class UpdatePropertyRequest extends FormRequest
             'policy_number.regex' => 'The policy number may only contain letters, digits, spaces and hyphens.',
             'notes_text.regex' => 'This field may not contain < or > characters.',
             'loan_outstanding_balance.numeric' => 'Please enter a valid amount.',
-            'loan_outstanding_balance.decimal' => 'The amount may have at most 2 decimal places.',
+            'loan_outstanding_balance.integer' => 'Please enter a whole number without decimals.',
             'loan_outstanding_balance.min' => 'The amount must be 0 or more.',
             'loan_outstanding_balance.max' => 'The amount is too large.',
         ];

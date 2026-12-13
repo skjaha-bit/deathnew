@@ -20,7 +20,7 @@ class UpdateUserSubscriptionRequest extends FormRequest
             'name' => ['sometimes', 'required', 'string', 'max:255', 'regex:'.ValidationPatterns::ORG_NAME],
             'associated_email' => ['sometimes', 'required', 'string', 'email:rfc,filter', 'max:255'],
             'billing_cycle' => ['sometimes', 'nullable', 'string', 'in:monthly,annual'],
-            'amount' => ['bail', 'sometimes', 'required', 'numeric', 'decimal:0,2', 'min:0', 'max:9999999999999.99'],
+            'amount' => ['bail', 'sometimes', 'required', 'numeric', 'integer', 'min:0', 'max:9999999999999'],
             'power_of_attorney_termination' => ['sometimes', 'nullable', 'boolean'],
         ];
     }
@@ -33,7 +33,7 @@ class UpdateUserSubscriptionRequest extends FormRequest
             'associated_email.required' => 'Please enter the associated email.',
             'amount.required' => 'Please enter a valid amount.',
             'amount.numeric' => 'The amount must be a valid price (numbers only).',
-            'amount.decimal' => 'The amount may have at most 2 decimal places.',
+            'amount.integer' => 'Please enter a whole number without decimals.',
         ];
     }
 }

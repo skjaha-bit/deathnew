@@ -23,7 +23,7 @@ class UpdatePensionEntryRequest extends FormRequest
             'from_year' => ['sometimes', 'required', 'string', 'regex:'.ValidationPatterns::YEAR],
             'to_year' => ['sometimes', 'nullable', 'string', 'regex:'.ValidationPatterns::YEAR],
             'still_in_payment' => ['sometimes', 'nullable', 'boolean'],
-            'estimated_credit' => ['sometimes', 'bail', 'required', 'numeric', 'decimal:0,2', 'min:0', 'max:9999999999999.99'],
+            'estimated_credit' => ['sometimes', 'bail', 'required', 'numeric', 'integer', 'min:0', 'max:9999999999999'],
             'currency' => ['sometimes', 'required', 'string', 'regex:/^[A-Za-z]{3}$/'],
             'special_rights_text' => ['sometimes', 'nullable', 'string', 'max:2000', 'regex:'.ValidationPatterns::SAFE_TEXT],
         ];
@@ -74,7 +74,7 @@ class UpdatePensionEntryRequest extends FormRequest
             'to_year.regex' => 'The year must be a valid 4-digit year.',
             'custom_fund_name.regex' => 'The fund name may only contain letters, spaces, apostrophes, hyphens and periods.',
             'estimated_credit.numeric' => 'Please enter a valid amount.',
-            'estimated_credit.decimal' => 'The amount may have at most 2 decimal places.',
+            'estimated_credit.integer' => 'Please enter a whole number without decimals.',
             'estimated_credit.min' => 'The amount must be 0 or more.',
             'estimated_credit.max' => 'The amount is too large.',
             'currency.regex' => 'The currency must be a 3-letter code, e.g. ISK.',
