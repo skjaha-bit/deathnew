@@ -3,6 +3,7 @@
 namespace Modules\Relatives\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Modules\Core\Support\ValidationPatterns;
 
 class StorePetRequest extends FormRequest
@@ -14,6 +15,9 @@ class StorePetRequest extends FormRequest
 
     public function rules(): array
     {
+        // A guardian must be one of the logged-in user's own relatives.
+        $ownRelative = Rule::exists('relatives', 'id')->where('user_id', $this->user()->id);
+
         return [
             'name' => ['required', 'string', 'max:255', 'regex:'.ValidationPatterns::SAFE_TEXT],
             'animal_type' => ['required', 'string', 'max:100', 'regex:'.ValidationPatterns::SAFE_TEXT],
@@ -30,9 +34,9 @@ class StorePetRequest extends FormRequest
             'insurance_company_id' => ['nullable', 'integer', 'exists:insurance_companies,id'],
             'policy_number' => ['nullable', 'string', 'max:64', 'regex:'.ValidationPatterns::CODE],
 
-            'designated_guardian_id' => ['nullable', 'integer', 'exists:guardians,id'],
+            'designated_guardian_id' => ['nullable', 'integer', $ownRelative],
             'guardian_agreed' => ['nullable', 'boolean'],
-            'alternative_guardian_id' => ['nullable', 'integer', 'exists:guardians,id'],
+            'alternative_guardian_id' => ['nullable', 'integer', $ownRelative],
             'final_wishes' => ['nullable', 'string', 'max:2000', 'regex:'.ValidationPatterns::SAFE_TEXT],
         ];
     }

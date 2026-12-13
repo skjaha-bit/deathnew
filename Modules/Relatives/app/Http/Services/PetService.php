@@ -4,8 +4,8 @@ namespace Modules\Relatives\Http\Services;
 
 use Illuminate\Support\Collection;
 use Modules\Insurance\Models\InsuranceCompany;
-use Modules\Relatives\Models\Guardian;
 use Modules\Relatives\Models\Pet;
+use Modules\Relatives\Models\Relative;
 
 class PetService
 {
@@ -67,11 +67,11 @@ class PetService
     }
 
     /**
-     * Active guardians available for selection as designated/alternative guardian.
+     * The user's own relatives, offered as designated/alternative guardian.
      */
-    public function guardianOptions(): Collection
+    public function guardianOptions(int $userId): Collection
     {
-        return Guardian::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']);
+        return Relative::query()->where('user_id', $userId)->orderBy('name')->get(['id', 'name']);
     }
 
     /**

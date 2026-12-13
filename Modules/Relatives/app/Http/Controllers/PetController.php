@@ -9,8 +9,8 @@ use Modules\Insurance\Models\InsuranceCompany;
 use Modules\Relatives\Http\Requests\StorePetRequest;
 use Modules\Relatives\Http\Requests\UpdatePetRequest;
 use Modules\Relatives\Http\Services\PetService;
-use Modules\Relatives\Models\Guardian;
 use Modules\Relatives\Models\Pet;
+use Modules\Relatives\Models\Relative;
 
 class PetController extends Controller
 {
@@ -18,11 +18,11 @@ class PetController extends Controller
 
     public function __construct(protected PetService $petService) {}
 
-    public function guardians()
+    public function guardians(Request $request)
     {
-        $guardians = $this->petService->guardianOptions();
+        $guardians = $this->petService->guardianOptions($request->user()->id);
 
-        return $this->success($guardians->map(fn (Guardian $g) => $this->formatOption($g))->values()->all());
+        return $this->success($guardians->map(fn (Relative $r) => $this->formatOption($r))->values()->all());
     }
 
     public function insuranceProviders()
@@ -81,7 +81,7 @@ class PetController extends Controller
         return $this->success(null, 'Pet removed.');
     }
 
-    private function formatOption(Guardian|InsuranceCompany $option): array
+    private function formatOption(Relative|InsuranceCompany $option): array
     {
         return [
             'id' => $option->id,

@@ -59,11 +59,11 @@ class Pet extends Model
 
     public function designatedGuardian(): BelongsTo
     {
-        return $this->belongsTo(Guardian::class, 'designated_guardian_id');
+        return $this->belongsTo(Relative::class, 'designated_guardian_id');
     }
 
     public function alternativeGuardian(): BelongsTo
     {
-        return $this->belongsTo(Guardian::class, 'alternative_guardian_id');
+        return $this->belongsTo(Relative::class, 'alternative_guardian_id');
     }
 }
