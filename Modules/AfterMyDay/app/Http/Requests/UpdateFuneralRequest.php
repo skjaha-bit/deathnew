@@ -24,10 +24,10 @@ class UpdateFuneralRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'ceremony_type_id' => ['sometimes', 'nullable', 'integer', 'exists:ceremony_types,id'],
-            'arrangement_type_id' => ['sometimes', 'nullable', 'integer', 'exists:arrangement_types,id'],
+            'ceremony_type_id' => ['required', 'integer', 'exists:ceremony_types,id'],
+            'arrangement_type_id' => ['required', 'integer', 'exists:arrangement_types,id'],
             'other_ceremony_options' => $this->safeText(),
-            'funeral_service_type_id' => ['sometimes', 'nullable', 'integer', 'exists:funeral_service_types,id'],
+            'funeral_service_type_id' => ['required', 'integer', 'exists:funeral_service_types,id'],
             'other_thing' => $this->safeText(255),
             'location' => $this->safeText(),
             'laying_place' => $this->safeText(),
@@ -52,6 +52,9 @@ class UpdateFuneralRequest extends FormRequest
     {
         return [
             '*.regex' => 'This field may not contain < or > characters.',
+            'ceremony_type_id.required' => 'Please select a ceremony.',
+            'arrangement_type_id.required' => 'Please select an arrangement.',
+            'funeral_service_type_id.required' => 'Please select a funeral service.',
             'event_manager.regex' => 'The event manager name may only contain letters, spaces, apostrophes, hyphens and periods.',
         ];
     }
