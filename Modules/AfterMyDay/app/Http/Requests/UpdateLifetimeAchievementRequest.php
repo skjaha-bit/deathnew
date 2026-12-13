@@ -24,9 +24,9 @@ class UpdateLifetimeAchievementRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'full_name' => ['sometimes', 'nullable', 'string', 'max:255', 'regex:'.ValidationPatterns::NAME],
-            'date_of_birth' => ['sometimes', 'nullable', 'date', 'before:today'],
-            'place_of_birth' => $this->safeText(255),
+            'full_name' => ['required', 'string', 'max:255', 'regex:'.ValidationPatterns::NAME],
+            'date_of_birth' => ['required', 'date', 'before:today'],
+            'place_of_birth' => ['required', 'string', 'max:255', 'regex:'.ValidationPatterns::SAFE_TEXT],
             'personal_information' => $this->safeText(),
             'another_thing' => $this->safeText(),
             'resume' => ['sometimes', 'nullable', 'file', 'mimes:pdf,doc,docx', 'max:8192'],
@@ -60,6 +60,9 @@ class UpdateLifetimeAchievementRequest extends FormRequest
     {
         return [
             '*.regex' => 'This field may not contain < or > characters.',
+            'full_name.required' => 'Please enter your full name.',
+            'date_of_birth.required' => 'Please enter your date of birth.',
+            'place_of_birth.required' => 'Please enter your place of birth.',
             'full_name.regex' => 'The full name may only contain letters, spaces, apostrophes, hyphens and periods.',
             'spouses.*.name.regex' => 'The spouse name may only contain letters, spaces, apostrophes, hyphens and periods.',
             'children.*.name.regex' => 'The child name may only contain letters, spaces, apostrophes, hyphens and periods.',
