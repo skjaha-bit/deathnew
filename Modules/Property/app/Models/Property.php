@@ -34,7 +34,7 @@ class Property extends Model
     protected $casts = [
         'has_will' => 'boolean',
         'has_loan_protection' => 'boolean',
-        'loan_outstanding_balance' => 'decimal:2',
+        'loan_outstanding_balance' => 'integer',
         'name' => 'encrypted',
         'location' => 'encrypted',
         'asset_registration_number' => 'encrypted',

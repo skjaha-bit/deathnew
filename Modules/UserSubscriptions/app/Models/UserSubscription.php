@@ -19,7 +19,7 @@ class UserSubscription extends Model
     ];
 
     protected $casts = [
-        'amount' => 'decimal:2',
+        'amount' => 'integer',
         'power_of_attorney_termination' => 'boolean',
         'name' => 'encrypted',
         'associated_email' => 'encrypted',
