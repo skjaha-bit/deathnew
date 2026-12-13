@@ -5,6 +5,7 @@ namespace Modules\Auth\Http\Requests;
 use App\Rules\UniqueBlindIndex;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Modules\Core\Support\Kennitala;
 use Modules\Core\Support\ValidationPatterns;
 
 class UpdateProfileRequest extends FormRequest
@@ -12,6 +13,14 @@ class UpdateProfileRequest extends FormRequest
     public function authorize(): bool
     {
         return true;
+    }
+
+    /** The profile sends XXXXXX-1234; a form sending that back means "unchanged", so keep the stored one. */
+    protected function prepareForValidation(): void
+    {
+        if (Kennitala::isMasked($this->input('kennitala'))) {
+            $this->getInputSource()->remove('kennitala');
+        }
     }
 
     public function rules(): array

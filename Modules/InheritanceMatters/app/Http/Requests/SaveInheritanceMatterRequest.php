@@ -3,7 +3,9 @@
 namespace Modules\InheritanceMatters\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Modules\Core\Support\Kennitala;
 use Modules\Core\Support\ValidationPatterns;
+use Modules\InheritanceMatters\Models\InheritanceMatterAgent;
 
 class SaveInheritanceMatterRequest extends FormRequest
 {
@@ -63,7 +65,42 @@ class SaveInheritanceMatterRequest extends FormRequest
             return false;
         }));
 
-        $this->merge(['agents' => $agents]);
+        $this->merge(['agents' => $this->restoreMaskedSocialSecurityNumbers($agents)]);
+    }
+
+    /**
+     * The page shows agents' SSNs as XXXXXX-1234 and sends them back that way. Agents are
+     * re-created on every save, so put back the saved SSN: the same agent id first, otherwise
+     * a saved agent with the same masked value. A masked value that matches nothing is left
+     * as is and fails validation, asking the user to type the full number.
+     */
+    private function restoreMaskedSocialSecurityNumbers(array $agents): array
+    {
+        $saved = InheritanceMatterAgent::query()
+            ->whereHas('inheritanceMatter', fn ($q) => $q->where('user_id', $this->user()->id))
+            ->get(['id', 'social_security_number']);
+
+        $unused = $saved->keyBy('id');
+
+        foreach ($agents as $index => $agent) {
+            if (! is_array($agent) || ! Kennitala::isMasked($agent['social_security_number'] ?? null)) {
+                continue;
+            }
+
+            $masked = Kennitala::mask($agent['social_security_number']);
+            $match = $unused->get((int) ($agent['id'] ?? 0));
+
+            if (! $match || Kennitala::mask($match->social_security_number) !== $masked) {
+                $match = $unused->first(fn ($a) => Kennitala::mask($a->social_security_number) === $masked);
+            }
+
+            if ($match) {
+                $agents[$index]['social_security_number'] = $match->social_security_number;
+                $unused->forget($match->id);
+            }
+        }
+
+        return $agents;
     }
 
     public function rules(): array

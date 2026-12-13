@@ -16,6 +16,7 @@ use Modules\Auth\Support\RegistrationToken;
 use Modules\Relatives\Models\Relative;
 use Modules\Relatives\Support\PhoneFingerprint;
 use Spatie\Permission\Models\Role;
+use Modules\Core\Support\Kennitala;
 
 /**
  * Beneficiary login: a person a customer listed as a relative with
@@ -103,6 +104,7 @@ class BeneficiaryService
 
         return [
             'person' => array_merge($person, [
+                'kennitala' => Kennitala::mask($person['kennitala'] ?? null),
                 'email' => $person['email'] ?? $identity['email'] ?? null,
                 'phone' => $identity['phone_number'],
                 'phone_code' => $phoneCode,

@@ -4,6 +4,7 @@ namespace Modules\Relatives\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Modules\Core\Support\Kennitala;
 use Modules\Core\Support\ValidationPatterns;
 
 class UpdateRelativeRequest extends FormRequest
@@ -16,6 +17,13 @@ class UpdateRelativeRequest extends FormRequest
     /** Store the kennitala as digits only, so 010190-1234 and 0101901234 count as the same person. */
     protected function prepareForValidation(): void
     {
+        // The list sends XXXXXX-1234; a form sending that back means "unchanged", so keep the stored one.
+        if (Kennitala::isMasked($this->kennitala)) {
+            $this->getInputSource()->remove('kennitala');
+
+            return;
+        }
+
         if (is_string($this->kennitala) && preg_match(ValidationPatterns::KENNITALA, $this->kennitala)) {
             $this->merge(['kennitala' => preg_replace('/\D/', '', $this->kennitala)]);
         }
