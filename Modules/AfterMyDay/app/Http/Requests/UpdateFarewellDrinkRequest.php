@@ -33,14 +33,15 @@ class UpdateFarewellDrinkRequest extends FormRequest
     {
         return [
             'preference' => ['sometimes', 'nullable', 'string', 'in:yes_please,no_thank_you,relatives_choose,other_wishes'],
-            // Location and guests: required whenever a preference is chosen.
-            'location' => $this->conditionalText('required_with:preference'),
-            'guests' => $this->conditionalText('required_with:preference'),
-            // Catering and arrangement: required only for "Yes, please".
+            // Location, guests, catering and arrangement: required only for "Yes, please".
+            'location' => $this->conditionalText('required_if:preference,yes_please'),
+            'guests' => $this->conditionalText('required_if:preference,yes_please'),
             'catering' => $this->conditionalText('required_if:preference,yes_please'),
             'arrangement' => $this->conditionalText('required_if:preference,yes_please'),
-            'comments' => $this->safeText(),
-            'other_wishes' => $this->safeText(),
+            // Reason/comments: required only for "No, thank you".
+            'comments' => $this->conditionalText('required_if:preference,no_thank_you'),
+            // Your wishes: required only for "Other wishes". "Relatives choose" requires nothing.
+            'other_wishes' => $this->conditionalText('required_if:preference,other_wishes'),
         ];
     }
 
@@ -48,10 +49,12 @@ class UpdateFarewellDrinkRequest extends FormRequest
     {
         return [
             '*.regex' => 'This field may not contain < or > characters.',
-            'location.required' => 'Please enter a location.',
-            'guests.required' => 'Please enter the guests.',
-            'catering.required' => 'Please enter the catering.',
-            'arrangement.required' => 'Please enter the arrangement.',
+            'location.required_if' => 'Please enter a location.',
+            'guests.required_if' => 'Please enter the guests.',
+            'catering.required_if' => 'Please enter the catering.',
+            'arrangement.required_if' => 'Please enter the arrangement.',
+            'comments.required_if' => 'Please enter your reason and comments.',
+            'other_wishes.required_if' => 'Please enter your wishes.',
         ];
     }
 }
