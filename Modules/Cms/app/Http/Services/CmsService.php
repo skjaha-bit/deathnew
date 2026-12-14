@@ -24,6 +24,35 @@ class CmsService
             ->get();
     }
 
+    /** Locales returned by findActive(). */
+    public const LOCALES = ['en', 'is'];
+
+    /**
+     * An active CMS content item with title and body in every locale (null where missing).
+     */
+    public function findActive(int $id): ?array
+    {
+        $content = CmsContent::query()->where('is_active', true)->find($id);
+
+        if (! $content) {
+            return null;
+        }
+
+        $translations = fn (?array $values) => collect(self::LOCALES)
+            ->mapWithKeys(fn ($locale) => [$locale => $values[$locale] ?? null])
+            ->all();
+
+        return [
+            'id' => $content->id,
+            'type' => $content->type,
+            'module_key' => $content->module_key,
+            'title' => $translations($content->title),
+            'body' => $translations($content->body),
+            'sort_order' => $content->sort_order,
+            'updated_at' => $content->updated_at?->toIso8601String(),
+        ];
+    }
+
     /**
      * List active CMS contents of a given type, optionally scoped to a
      * module, translated into the requested locale.

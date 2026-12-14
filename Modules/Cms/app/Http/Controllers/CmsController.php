@@ -30,6 +30,21 @@ class CmsController extends Controller
     }
 
     /**
+     * One active CMS content item with its title and body in both English and Icelandic.
+     * A language that has not been written yet is null.
+     */
+    public function show(int $id)
+    {
+        $content = $this->cmsService->findActive($id);
+
+        if (! $content) {
+            return $this->error('Content not found.', 404);
+        }
+
+        return $this->success($content, 'Content retrieved successfully.');
+    }
+
+    /**
      * Public listing of CMS contents (help panels, FAQs, education articles,
      * pages), optionally scoped to a module and translated into a locale.
      */
