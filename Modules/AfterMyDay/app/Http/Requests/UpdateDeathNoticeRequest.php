@@ -43,7 +43,7 @@ class UpdateDeathNoticeRequest extends FormRequest
         $requiredIfYes = 'required_if:preference,yes';
 
         return [
-            'preference' => ['sometimes', 'nullable', 'string', 'in:yes,no,relatives_choose'],
+            'preference' => ['required', 'string', 'in:yes,no,relatives_choose'],
             'obituary_media_preference' => [$requiredIfYes, 'nullable', 'string', 'max:255', 'regex:'.ValidationPatterns::SAFE_TEXT],
             'symbol' => [$requiredIfYes, 'nullable', 'string', 'max:255', 'regex:'.ValidationPatterns::CODE],
             // Same rule as the My Pages profile photo (avatar): jpeg/png/gif/webp, max 4 MB.
@@ -70,6 +70,7 @@ class UpdateDeathNoticeRequest extends FormRequest
     {
         return [
             '*.regex' => 'This field may not contain < or > characters.',
+            'preference.required' => 'Please choose whether you want a death notice.',
             'obituary_media_preference.required_if' => 'Please enter where your obituary should appear.',
             'symbol.required_if' => 'Please select a religion symbol.',
             'photo.required' => 'Please upload a picture.',

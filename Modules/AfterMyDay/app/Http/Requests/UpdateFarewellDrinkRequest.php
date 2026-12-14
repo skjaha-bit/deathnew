@@ -32,7 +32,7 @@ class UpdateFarewellDrinkRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'preference' => ['sometimes', 'nullable', 'string', 'in:yes_please,no_thank_you,relatives_choose,other_wishes'],
+            'preference' => ['required', 'string', 'in:yes_please,no_thank_you,relatives_choose,other_wishes'],
             // Location, guests, catering and arrangement: required only for "Yes, please".
             'location' => $this->conditionalText('required_if:preference,yes_please'),
             'guests' => $this->conditionalText('required_if:preference,yes_please'),
@@ -49,6 +49,7 @@ class UpdateFarewellDrinkRequest extends FormRequest
     {
         return [
             '*.regex' => 'This field may not contain < or > characters.',
+            'preference.required' => 'Please choose whether you want a farewell drink.',
             'location.required_if' => 'Please enter a location.',
             'guests.required_if' => 'Please enter the guests.',
             'catering.required_if' => 'Please enter the catering.',
