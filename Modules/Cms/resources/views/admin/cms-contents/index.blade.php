@@ -5,7 +5,18 @@
 @section('content')
     @include('admin::components.page-header', ['title' => 'CMS Content', 'subtitle' => 'Pages, help panels, FAQs and education articles shown in the mobile app.'])
 
-    <div class="d-flex justify-content-end mb-3">
+    <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+        <form method="GET" action="{{ route('admin.cms-contents.index') }}" class="d-flex align-items-center gap-2">
+            <select name="module_key" class="form-select form-select-sm" style="min-width: 260px" onchange="this.form.submit()">
+                <option value="">All titles</option>
+                @foreach ($moduleOptions as $key => $label)
+                    <option value="{{ $key }}" @selected($selectedModule === $key)>{{ $label }} ({{ $key }})</option>
+                @endforeach
+            </select>
+            @if ($selectedModule)
+                <a href="{{ route('admin.cms-contents.index') }}" class="btn btn-sm btn-outline-secondary text-nowrap">Clear</a>
+            @endif
+        </form>
         <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#contentModal" id="btnAddContent">
             <i class="bi bi-plus-lg me-1"></i>Add content
         </button>

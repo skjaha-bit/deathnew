@@ -17,6 +17,7 @@ class CmsContentController extends Controller
     {
         $items = CmsContent::query()
             ->when($request->filled('search'), fn ($q) => $q->where('module_key', 'like', '%'.$request->query('search').'%'))
+            ->when($request->filled('module_key'), fn ($q) => $q->where('module_key', $request->query('module_key')))
             ->orderBy('module_key')
             ->orderBy('type')
             ->orderBy('sort_order')
@@ -28,9 +29,31 @@ class CmsContentController extends Controller
 
         return view('cms::admin.cms-contents.index', [
             'items' => $items,
+            'moduleOptions' => $this->moduleOptions(),
+            'selectedModule' => $request->query('module_key'),
             'languages' => $languages,
             'types' => self::TYPES,
         ]);
+    }
+
+    /**
+     * One option per module key for the filter dropdown, labelled with its title: the help
+     * panel's English title when there is one (e.g. "Good to know"), else its first entry's.
+     *
+     * @return array<string, string> module_key => label
+     */
+    protected function moduleOptions(): array
+    {
+        return CmsContent::query()
+            ->whereNotNull('module_key')
+            ->orderByRaw("type = 'help_panel' DESC")
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get(['module_key', 'type', 'title'])
+            ->groupBy('module_key')
+            ->map(fn ($group) => $group->first()->localized('title', 'en') ?: $group->first()->module_key)
+            ->sort(SORT_NATURAL | SORT_FLAG_CASE)
+            ->all();
     }
 
     protected function rules(): array
