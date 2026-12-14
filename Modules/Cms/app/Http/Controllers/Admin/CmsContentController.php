@@ -17,7 +17,10 @@ class CmsContentController extends Controller
     {
         $items = CmsContent::query()
             ->when($request->filled('search'), fn ($q) => $q->where('module_key', 'like', '%'.$request->query('search').'%'))
+            ->orderBy('module_key')
+            ->orderBy('type')
             ->orderBy('sort_order')
+            ->orderBy('id')
             ->paginate(20)
             ->withQueryString();
 
