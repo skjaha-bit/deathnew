@@ -24,33 +24,37 @@ class CmsService
             ->get();
     }
 
-    /** Locales returned by findActive(). */
+    /** Locales returned by listForModule(). */
     public const LOCALES = ['en', 'is'];
 
     /**
-     * An active CMS content item with title and body in every locale (null where missing).
+     * Active CMS contents of one module, optionally of one type, ordered by type then
+     * sort order, with title and body in every locale (null where missing).
      */
-    public function findActive(int $id): ?array
+    public function listForModule(string $moduleKey, ?string $type = null): array
     {
-        $content = CmsContent::query()->where('is_active', true)->find($id);
-
-        if (! $content) {
-            return null;
-        }
-
         $translations = fn (?array $values) => collect(self::LOCALES)
             ->mapWithKeys(fn ($locale) => [$locale => $values[$locale] ?? null])
             ->all();
 
-        return [
-            'id' => $content->id,
-            'type' => $content->type,
-            'module_key' => $content->module_key,
-            'title' => $translations($content->title),
-            'body' => $translations($content->body),
-            'sort_order' => $content->sort_order,
-            'updated_at' => $content->updated_at?->toIso8601String(),
-        ];
+        return CmsContent::query()
+            ->where('module_key', $moduleKey)
+            ->where('is_active', true)
+            ->when($type, fn ($q) => $q->where('type', $type))
+            ->orderBy('type')
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get()
+            ->map(fn (CmsContent $c) => [
+                'id' => $c->id,
+                'type' => $c->type,
+                'module_key' => $c->module_key,
+                'title' => $translations($c->title),
+                'body' => $translations($c->body),
+                'sort_order' => $c->sort_order,
+                'updated_at' => $c->updated_at?->toIso8601String(),
+            ])
+            ->all();
     }
 
     /**

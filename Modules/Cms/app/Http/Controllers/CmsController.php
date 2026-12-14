@@ -30,18 +30,23 @@ class CmsController extends Controller
     }
 
     /**
-     * One active CMS content item with its title and body in both English and Icelandic.
-     * A language that has not been written yet is null.
+     * Every active CMS content item of one module (help panel, page sections, FAQs, ...),
+     * each with title and body in both English and Icelandic. A language that has not
+     * been written yet is null. Optional ?type= narrows it to one type.
      */
-    public function show(int $id)
+    public function byModule(Request $request, string $moduleKey)
     {
-        $content = $this->cmsService->findActive($id);
+        $type = $request->validate([
+            'type' => ['nullable', 'string', 'in:page,help_panel,faq,education_article'],
+        ])['type'] ?? null;
 
-        if (! $content) {
+        $contents = $this->cmsService->listForModule($moduleKey, $type);
+
+        if ($contents === []) {
             return $this->error('Content not found.', 404);
         }
 
-        return $this->success($content, 'Content retrieved successfully.');
+        return $this->success($contents, 'Content retrieved successfully.');
     }
 
     /**
