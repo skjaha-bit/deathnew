@@ -18,7 +18,7 @@
                     <dt class="col-4">Name</dt><dd class="col-8">{{ $user->name }}</dd>
                     <dt class="col-4">Email</dt><dd class="col-8">{{ $user->email }}</dd>
                     <dt class="col-4">Phone</dt><dd class="col-8">{{ $user->phone_code }} {{ $user->phone_number }}</dd>
-                    <dt class="col-4">Kennitala</dt><dd class="col-8">{{ $user->kennitala ?? '—' }}</dd>
+                    <dt class="col-4">Kennitala</dt><dd class="col-8">{{ \Modules\Core\Support\Kennitala::mask($user->kennitala) ?? '—' }}</dd>
                     <dt class="col-4">Registered</dt><dd class="col-8">{{ $user->created_at }}</dd>
                 </dl>
             </div>
