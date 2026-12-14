@@ -33,7 +33,7 @@
                                 data-sort-order="{{ $item->sort_order }}"
                                 data-is-active="{{ $item->is_active ? '1' : '0' }}"
                                 data-title="{{ json_encode($item->title) }}"
-                                data-body="{{ json_encode($item->body) }}">
+                                data-body="{{ json_encode(array_map([\Modules\Cms\Support\HtmlSanitizer::class, 'fromPlainText'], (array) $item->body)) }}">
                                 <td><span class="badge bg-secondary">{{ $item->type }}</span></td>
                                 <td>{{ $item->module_key }}</td>
                                 <td>{{ $item->localized('title', 'en') }}</td>
@@ -90,7 +90,7 @@
                                 <label class="form-label small text-muted">Title</label>
                                 <input type="text" class="form-control form-control-sm mb-2 cc-title" data-locale="{{ $language->code }}" {{ $language->is_default ? 'required' : '' }}>
                                 <label class="form-label small text-muted">Body</label>
-                                <textarea class="form-control form-control-sm cc-body" data-locale="{{ $language->code }}" rows="4" {{ $language->is_default ? 'required' : '' }}></textarea>
+                                <div class="cc-body-editor" data-locale="{{ $language->code }}" data-required="{{ $language->is_default ? '1' : '0' }}"></div>
                             </div>
                         @endforeach
 
@@ -117,9 +117,48 @@
     </div>
 @endsection
 
+@push('styles')
+<link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet">
+<style>
+    .cc-body-editor { background: #fff; }
+    .cc-body-editor .ql-editor { min-height: 160px; font-size: .875rem; }
+    .ql-toolbar.ql-snow { border-radius: 6px 6px 0 0; }
+    .ql-container.ql-snow { border-radius: 0 0 6px 6px; }
+</style>
+@endpush
+
 @push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
 <script>
 (function () {
+    // One rich text editor per language. The server cleans the HTML to these same formats.
+    const editors = {};
+    document.querySelectorAll('.cc-body-editor').forEach((el) => {
+        editors[el.dataset.locale] = new Quill(el, {
+            theme: 'snow',
+            modules: {
+                toolbar: [
+                    [{ header: [2, 3, 4, false] }],
+                    ['bold', 'italic', 'underline', 'strike'],
+                    [{ list: 'ordered' }, { list: 'bullet' }],
+                    ['blockquote', 'link'],
+                    ['clean'],
+                ],
+            },
+        });
+    });
+
+    function setBody(locale, html) {
+        const quill = editors[locale];
+        if (!quill) return;
+        quill.setContents([]);
+        if (html) quill.clipboard.dangerouslyPasteHTML(html);
+    }
+
+    function getBody(locale) {
+        const quill = editors[locale];
+        return quill && quill.getText().trim() !== '' ? quill.getSemanticHTML() : '';
+    }
     const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
     const table = document.getElementById('contentsTable');
     const storeUrl = table.dataset.storeUrl;
@@ -142,6 +181,7 @@
 
     function resetForm() {
         form.reset();
+        Object.keys(editors).forEach((locale) => setBody(locale, ''));
         form.querySelector('[name="id"]').value = '';
         modalTitle.textContent = 'Add content';
     }
@@ -165,7 +205,7 @@
             const title = JSON.parse(row.dataset.title || '{}');
             const body = JSON.parse(row.dataset.body || '{}');
             form.querySelectorAll('.cc-title').forEach((el) => { el.value = title[el.dataset.locale] || ''; });
-            form.querySelectorAll('.cc-body').forEach((el) => { el.value = body[el.dataset.locale] || ''; });
+            Object.keys(editors).forEach((locale) => setBody(locale, body[locale] || ''));
         }
 
         if (btn.classList.contains('cc-delete')) {
@@ -190,7 +230,15 @@
         const title = {};
         const body = {};
         form.querySelectorAll('.cc-title').forEach((el) => { title[el.dataset.locale] = el.value; });
-        form.querySelectorAll('.cc-body').forEach((el) => { body[el.dataset.locale] = el.value; });
+        let missingBody = false;
+        document.querySelectorAll('.cc-body-editor').forEach((el) => {
+            body[el.dataset.locale] = getBody(el.dataset.locale);
+            if (el.dataset.required === '1' && !body[el.dataset.locale]) missingBody = true;
+        });
+        if (missingBody) {
+            showToast('Please enter the body for the default language.', 'error');
+            return;
+        }
 
         const payload = {
             type: form.querySelector('[name="type"]').value,

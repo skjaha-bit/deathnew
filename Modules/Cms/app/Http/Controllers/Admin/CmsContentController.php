@@ -6,6 +6,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Modules\Cms\Models\CmsContent;
+use Modules\Cms\Support\HtmlSanitizer;
 use Modules\Core\Models\Language;
 
 class CmsContentController extends Controller
@@ -45,8 +46,28 @@ class CmsContentController extends Controller
         ];
     }
 
+    /**
+     * Body comes from the rich text editor: clean it to the allowed tags, and turn an
+     * empty editor ("<p><br></p>") into null so the required English body is enforced.
+     */
+    protected function prepareBody(Request $request): void
+    {
+        if (! is_array($request->input('body'))) {
+            return;
+        }
+
+        $body = [];
+        foreach ($request->input('body') as $locale => $html) {
+            $html = is_string($html) ? HtmlSanitizer::clean($html) : $html;
+            $body[$locale] = is_string($html) && HtmlSanitizer::isBlank($html) ? null : $html;
+        }
+
+        $request->merge(['body' => $body]);
+    }
+
     public function store(Request $request): JsonResponse
     {
+        $this->prepareBody($request);
         $data = $request->validate($this->rules());
         $data['is_active'] = $request->boolean('is_active', true);
 
@@ -58,6 +79,7 @@ class CmsContentController extends Controller
     public function update(Request $request, int $id): JsonResponse
     {
         $item = CmsContent::query()->findOrFail($id);
+        $this->prepareBody($request);
         $data = $request->validate($this->rules());
         $data['is_active'] = $request->boolean('is_active', $item->is_active);
 
