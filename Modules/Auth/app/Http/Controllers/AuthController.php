@@ -42,14 +42,8 @@ class AuthController extends Controller
     public function login(LoginRequest $request)
     {
         try {
-            $kennitala = preg_replace('/\D/', '', (string) $request->input('kennitala'));
-
-            if ($kennitala === self::TEST_KENNITALA) {
-                $stored = User::query()->whereKennitala($kennitala)->first()?->kennitala;
-
-                if ($stored) {
-                    return $this->loginResponse($this->authService->login_bk(['kennitala' => $stored]));
-                }
+            if ($response = $this->testAccountLogin($request)) {
+                return $response;
             }
 
             return $this->electronicIdStart($request);
@@ -88,8 +82,29 @@ class AuthController extends Controller
         ]);
     }
 
+    /**
+     * The test kennitala signs straight in, skipping electronic ID, when its account exists.
+     * Checked on both login and eid/start, since the login page may call either.
+     */
+    private function testAccountLogin(Request $request)
+    {
+        $kennitala = preg_replace('/\D/', '', (string) $request->input('kennitala'));
+
+        if ($kennitala !== self::TEST_KENNITALA) {
+            return null;
+        }
+
+        $stored = User::query()->whereKennitala($kennitala)->first()?->kennitala;
+
+        return $stored ? $this->loginResponse($this->authService->login_bk(['kennitala' => $stored])) : null;
+    }
+
     public function electronicIdStart(ElectronicIdStartRequest $request)
     {
+        if ($response = $this->testAccountLogin($request)) {
+            return $response;
+        }
+
         try {
             $result = $this->authService->startElectronicId($request->validated());
         } catch (LoginException $e) {
