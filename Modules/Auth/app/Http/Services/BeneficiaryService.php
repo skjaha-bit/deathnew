@@ -238,18 +238,14 @@ class BeneficiaryService
     public function matchingRelatives(string $kennitala, ?string $phoneHash, ?int $parentUserId = null): Collection
     {
         $kennitala = self::digits($kennitala);
-        $forms = [$kennitala];
-
-        if (strlen($kennitala) === 10) {
-            $forms[] = substr($kennitala, 0, 6).'-'.substr($kennitala, 6);
-        }
 
         return Relative::query()
             ->where('read_access_after_death', true)
             ->whereHas('user')
             ->when($parentUserId, fn ($q) => $q->where('user_id', $parentUserId))
-            ->where(function ($q) use ($forms, $phoneHash) {
-                $q->whereIn('kennitala', $forms);
+            ->where(function ($q) use ($kennitala, $phoneHash) {
+                // Compare digits only, so 600101-1992, 6001011992 and "600101 1992" all match.
+                $q->whereRaw("REPLACE(REPLACE(REPLACE(TRIM(kennitala), '-', ''), ' ', ''), '.', '') = ?", [$kennitala]);
 
                 if ($phoneHash) {
                     $q->orWhere('phone_hash', $phoneHash)
