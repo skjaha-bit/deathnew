@@ -15,4 +15,12 @@ class SubscriptionTypeController extends Controller
     protected string $viewPrefix = 'usersubscriptions::admin.subscription-types.index';
 
     protected string $routeName = 'admin.subscription-types';
+
+    protected array $extraFields = [
+        'name_is' => ['nullable', 'string', 'max:255'],
+    ];
+
+    protected array $extraColumns = [
+        'name_is' => 'Name (Icelandic)',
+    ];
 }

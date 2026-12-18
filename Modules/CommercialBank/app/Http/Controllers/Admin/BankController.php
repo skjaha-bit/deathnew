@@ -15,4 +15,12 @@ class BankController extends Controller
     protected string $viewPrefix = 'commercialbank::admin.banks.index';
 
     protected string $routeName = 'admin.banks';
+
+    protected array $extraFields = [
+        'name_is' => ['nullable', 'string', 'max:255'],
+    ];
+
+    protected array $extraColumns = [
+        'name_is' => 'Name (Icelandic)',
+    ];
 }

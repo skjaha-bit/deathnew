@@ -15,4 +15,12 @@ class FundTypeController extends Controller
     protected string $viewPrefix = 'commercialbank::admin.fund-types.index';
 
     protected string $routeName = 'admin.fund-types';
+
+    protected array $extraFields = [
+        'name_is' => ['nullable', 'string', 'max:255'],
+    ];
+
+    protected array $extraColumns = [
+        'name_is' => 'Name (Icelandic)',
+    ];
 }

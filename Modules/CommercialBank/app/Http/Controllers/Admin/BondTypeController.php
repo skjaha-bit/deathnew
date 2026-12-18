@@ -15,4 +15,12 @@ class BondTypeController extends Controller
     protected string $viewPrefix = 'commercialbank::admin.bond-types.index';
 
     protected string $routeName = 'admin.bond-types';
+
+    protected array $extraFields = [
+        'name_is' => ['nullable', 'string', 'max:255'],
+    ];
+
+    protected array $extraColumns = [
+        'name_is' => 'Name (Icelandic)',
+    ];
 }

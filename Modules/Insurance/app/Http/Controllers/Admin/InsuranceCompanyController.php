@@ -15,4 +15,12 @@ class InsuranceCompanyController extends Controller
     protected string $viewPrefix = 'insurance::admin.insurance-companies.index';
 
     protected string $routeName = 'admin.insurance-companies';
+
+    protected array $extraFields = [
+        'name_is' => ['nullable', 'string', 'max:255'],
+    ];
+
+    protected array $extraColumns = [
+        'name_is' => 'Name (Icelandic)',
+    ];
 }

@@ -15,4 +15,12 @@ class PropertyTypeController extends Controller
     protected string $viewPrefix = 'property::admin.property-types.index';
 
     protected string $routeName = 'admin.property-types';
+
+    protected array $extraFields = [
+        'name_is' => ['nullable', 'string', 'max:255'],
+    ];
+
+    protected array $extraColumns = [
+        'name_is' => 'Name (Icelandic)',
+    ];
 }

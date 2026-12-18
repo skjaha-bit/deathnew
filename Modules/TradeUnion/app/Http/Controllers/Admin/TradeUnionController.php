@@ -15,4 +15,12 @@ class TradeUnionController extends Controller
     protected string $viewPrefix = 'tradeunion::admin.trade-unions.index';
 
     protected string $routeName = 'admin.trade-unions';
+
+    protected array $extraFields = [
+        'name_is' => ['nullable', 'string', 'max:255'],
+    ];
+
+    protected array $extraColumns = [
+        'name_is' => 'Name (Icelandic)',
+    ];
 }

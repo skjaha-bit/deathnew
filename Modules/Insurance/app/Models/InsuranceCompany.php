@@ -9,6 +9,7 @@ class InsuranceCompany extends Model
 {
     protected $fillable = [
         'name',
+        'name_is',
         'is_active',
     ];
 
