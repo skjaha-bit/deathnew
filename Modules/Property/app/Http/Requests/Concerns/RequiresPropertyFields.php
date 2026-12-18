@@ -6,7 +6,7 @@ use Illuminate\Validation\Validator;
 use Modules\Property\Models\PropertyType;
 
 /**
- * Every property field is required except notes_text and the optional loan section; the co-owner fields only when the
+ * Every property field is required except notes_text, deeds_location and the optional loan section; the co-owner fields only when the
  * property is co-owned, and property_type_other only when the property type is "Other". Fields missing from the request fall back to the saved values,
  * so a partial update is checked against what is already stored.
  */
@@ -19,7 +19,6 @@ trait RequiresPropertyFields
         'location' => 'Please enter the location.',
         'asset_registration_number' => 'Please enter the asset registration number.',
         'ownership' => 'Please select the ownership.',
-        'deeds_location' => 'Please enter where the deeds are kept.',
         'has_will' => 'Please answer whether there is a will.',
     ];
 
