@@ -115,7 +115,8 @@ class RelativeController extends Controller
                 'phone_code' => $p->phone_code,
                 'phone_number' => $p->phone_number,
             ])->values(),
-            'read_access_after_death' => $r->read_access_after_death,
+            // 1/0, matching the stored TINYINT; the model keeps it as a bool for code checks.
+            'read_access_after_death' => (int) $r->read_access_after_death,
             'estate_agent_notes' => $r->estate_agent_notes,
             'personal_affairs_notes' => $r->personal_affairs_notes,
             'permissions' => $r->permissions,
