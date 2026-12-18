@@ -53,7 +53,7 @@ class PensionService
      */
     public function activeFunds()
     {
-        return PensionFund::query()->where('is_active', true)->orderBy('name')->get();
+        return PensionFund::query()->where('is_active', true)->orderBy('id')->get();
     }
 
     /**

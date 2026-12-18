@@ -79,6 +79,6 @@ class PetService
      */
     public function insuranceCompanyOptions(): Collection
     {
-        return InsuranceCompany::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']);
+        return InsuranceCompany::query()->where('is_active', true)->orderBy('id')->get(['id', 'name', 'name_is']);
     }
 }

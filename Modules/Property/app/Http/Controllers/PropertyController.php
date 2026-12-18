@@ -100,6 +100,7 @@ class PropertyController extends Controller
         return [
             'id' => $option->id,
             'name' => $option->name,
+            'name_is' => $option->name_is,
         ];
     }
 
@@ -110,6 +111,7 @@ class PropertyController extends Controller
             'user_id' => $property->user_id,
             'property_type_id' => $property->property_type_id,
             'property_type_name' => $property->propertyType?->name,
+            'property_type_name_is' => $property->propertyType?->name_is,
             'name' => $property->name,
             'location' => $property->location,
             'asset_registration_number' => $property->asset_registration_number,
@@ -124,8 +126,10 @@ class PropertyController extends Controller
             'loan_outstanding_balance' => $property->loan_outstanding_balance,
             'loan_type_id' => $property->loan_type_id,
             'loan_type_name' => $property->loanType?->name,
+            'loan_type_name_is' => $property->loanType?->name_is,
             'insurance_company_id' => $property->insurance_company_id,
             'insurance_company_name' => $property->insuranceCompany?->name,
+            'insurance_company_name_is' => $property->insuranceCompany?->name_is,
             'policy_number' => $property->policy_number,
             'has_loan_protection' => $property->has_loan_protection,
 

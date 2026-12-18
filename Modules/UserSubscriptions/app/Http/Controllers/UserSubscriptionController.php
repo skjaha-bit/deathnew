@@ -78,6 +78,7 @@ class UserSubscriptionController extends Controller
         return [
             'id' => $type->id,
             'name' => $type->name,
+            'name_is' => $type->name_is,
         ];
     }
 
@@ -88,6 +89,7 @@ class UserSubscriptionController extends Controller
             'user_id' => $subscription->user_id,
             'subscription_type_id' => $subscription->subscription_type_id,
             'subscription_type_name' => $subscription->subscriptionType?->name,
+            'subscription_type_name_is' => $subscription->subscriptionType?->name_is,
             'name' => $subscription->name,
             'associated_email' => $subscription->associated_email,
             'billing_cycle' => $subscription->billing_cycle,

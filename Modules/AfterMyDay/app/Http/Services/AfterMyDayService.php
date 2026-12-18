@@ -24,7 +24,7 @@ class AfterMyDayService
      */
     public function ceremonyTypeOptions(): Collection
     {
-        return CeremonyType::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'name_is']);
+        return CeremonyType::query()->where('is_active', true)->orderBy('id')->get(['id', 'name', 'name_is']);
     }
 
     /**
@@ -32,7 +32,7 @@ class AfterMyDayService
      */
     public function arrangementTypeOptions(): Collection
     {
-        return ArrangementType::query()->where('is_active', true)->orderBy('name')->get(['id', 'name', 'name_is']);
+        return ArrangementType::query()->where('is_active', true)->orderBy('id')->get(['id', 'name', 'name_is']);
     }
 
     /**

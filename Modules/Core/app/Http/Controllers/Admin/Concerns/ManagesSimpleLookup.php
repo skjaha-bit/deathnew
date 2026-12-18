@@ -26,7 +26,7 @@ trait ManagesSimpleLookup
     {
         $items = $this->model::query()
             ->when($request->filled('search'), fn ($q) => $q->where('name', 'like', '%'.$request->query('search').'%'))
-            ->orderBy('name')
+            ->orderBy('id')
             ->paginate(20)
             ->withQueryString();
 

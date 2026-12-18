@@ -81,27 +81,27 @@ class CommercialBankService
 
     public function activeOptions(): Collection
     {
-        return Bank::query()->where('is_active', true)->get(['id', 'name']);
+        return Bank::query()->where('is_active', true)->orderBy('id')->get(['id', 'name', 'name_is']);
     }
 
     public function loanTypeOptions(): Collection
     {
-        return LoanType::query()->where('is_active', true)->get(['id', 'name']);
+        return LoanType::query()->where('is_active', true)->orderBy('id')->get(['id', 'name', 'name_is']);
     }
 
     public function accountTypeOptions(): Collection
     {
-        return AccountType::query()->where('is_active', true)->get(['id', 'name']);
+        return AccountType::query()->where('is_active', true)->orderBy('id')->get(['id', 'name', 'name_is']);
     }
 
     public function bondTypeOptions(): Collection
     {
-        return BondType::query()->where('is_active', true)->get(['id', 'name']);
+        return BondType::query()->where('is_active', true)->orderBy('id')->get(['id', 'name', 'name_is']);
     }
 
     public function fundTypeOptions(): Collection
     {
-        return FundType::query()->where('is_active', true)->get(['id', 'name']);
+        return FundType::query()->where('is_active', true)->orderBy('id')->get(['id', 'name', 'name_is']);
     }
 
     /** SWIFT codes are stored upper-case; an empty value is stored as null. */

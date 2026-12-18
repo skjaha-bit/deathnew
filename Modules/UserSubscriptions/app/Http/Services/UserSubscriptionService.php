@@ -53,6 +53,6 @@ class UserSubscriptionService
      */
     public function typeOptions(): Collection
     {
-        return SubscriptionType::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']);
+        return SubscriptionType::query()->where('is_active', true)->orderBy('id')->get(['id', 'name', 'name_is']);
     }
 }

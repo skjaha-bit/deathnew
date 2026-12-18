@@ -38,6 +38,6 @@ class TradeUnionService
      */
     public function activeOptions(): Collection
     {
-        return TradeUnion::query()->where('is_active', true)->get(['id', 'name']);
+        return TradeUnion::query()->where('is_active', true)->orderBy('id')->get(['id', 'name', 'name_is']);
     }
 }

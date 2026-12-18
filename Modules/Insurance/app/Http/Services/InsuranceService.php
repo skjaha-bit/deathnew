@@ -83,7 +83,7 @@ class InsuranceService
      */
     public function activeCompanies()
     {
-        return InsuranceCompany::query()->where('is_active', true)->orderBy('name')->get();
+        return InsuranceCompany::query()->where('is_active', true)->orderBy('id')->get();
     }
 
     /**
@@ -91,7 +91,7 @@ class InsuranceService
      */
     public function activeTypes(): Collection
     {
-        return InsuranceType::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']);
+        return InsuranceType::query()->where('is_active', true)->orderBy('id')->get(['id', 'name', 'name_is']);
     }
 
     /**

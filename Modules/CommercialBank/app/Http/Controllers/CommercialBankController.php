@@ -121,6 +121,7 @@ class CommercialBankController extends Controller
         return [
             'id' => $option->id,
             'name' => $option->name,
+            'name_is' => $option->name_is,
         ];
     }
 
@@ -131,9 +132,11 @@ class CommercialBankController extends Controller
             'user_id' => $bank->user_id,
             'bank_id' => $bank->bank_id,
             'bank_name' => $bank->bank?->name,
+            'bank_name_is' => $bank->bank?->name_is,
             'swift' => $bank->swift,
             'loan_type_id' => $bank->loan_type_id,
             'loan_type_name' => $bank->loanType?->name,
+            'loan_type_name_is' => $bank->loanType?->name_is,
             'bank_vault' => $bank->bank_vault,
             'notes_text' => $bank->notes_text,
             'accounts' => $bank->accounts->map(fn (UserBankAccount $account) => $this->formatAccount($account))->all(),
@@ -150,6 +153,7 @@ class CommercialBankController extends Controller
             'id' => $account->id,
             'account_type_id' => $account->account_type_id,
             'account_type_name' => $account->accountType?->name,
+            'account_type_name_is' => $account->accountType?->name_is,
             'account_number' => $account->account_number,
             'swift_iban' => $account->swift_iban,
             'is_joint' => $account->is_joint,
@@ -163,6 +167,7 @@ class CommercialBankController extends Controller
             'id' => $bond->id,
             'bond_type_id' => $bond->bond_type_id,
             'bond_type_name' => $bond->bondType?->name,
+            'bond_type_name_is' => $bond->bondType?->name_is,
         ];
     }
 
@@ -172,6 +177,7 @@ class CommercialBankController extends Controller
             'id' => $fund->id,
             'fund_type_id' => $fund->fund_type_id,
             'fund_type_name' => $fund->fundType?->name,
+            'fund_type_name_is' => $fund->fundType?->name_is,
         ];
     }
 }

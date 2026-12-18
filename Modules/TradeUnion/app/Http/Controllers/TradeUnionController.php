@@ -99,6 +99,7 @@ class TradeUnionController extends Controller
         return [
             'id' => $tradeUnion->id,
             'name' => $tradeUnion->name,
+            'name_is' => $tradeUnion->name_is,
         ];
     }
 }

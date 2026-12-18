@@ -72,7 +72,7 @@ class PropertyService
      */
     public function propertyTypeOptions(): Collection
     {
-        return PropertyType::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']);
+        return PropertyType::query()->where('is_active', true)->orderBy('id')->get(['id', 'name', 'name_is']);
     }
 
     /**
@@ -80,7 +80,7 @@ class PropertyService
      */
     public function loanTypeOptions(): Collection
     {
-        return LoanType::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']);
+        return LoanType::query()->where('is_active', true)->orderBy('id')->get(['id', 'name', 'name_is']);
     }
 
     /**
@@ -88,6 +88,6 @@ class PropertyService
      */
     public function insuranceCompanyOptions(): Collection
     {
-        return InsuranceCompany::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']);
+        return InsuranceCompany::query()->where('is_active', true)->orderBy('id')->get(['id', 'name', 'name_is']);
     }
 }

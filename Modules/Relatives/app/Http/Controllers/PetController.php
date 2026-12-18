@@ -83,10 +83,16 @@ class PetController extends Controller
 
     private function formatOption(Relative|InsuranceCompany $option): array
     {
-        return [
+        $data = [
             'id' => $option->id,
             'name' => $option->name,
         ];
+
+        if ($option instanceof InsuranceCompany) {
+            $data['name_is'] = $option->name_is;
+        }
+
+        return $data;
     }
 
     private function formatPet(Pet $pet): array
@@ -109,6 +115,7 @@ class PetController extends Controller
             'dietary_needs' => $pet->dietary_needs,
             'insurance_company_id' => $pet->insurance_company_id,
             'insurance_company_name' => $pet->insuranceCompany?->name,
+            'insurance_company_name_is' => $pet->insuranceCompany?->name_is,
             'policy_number' => $pet->policy_number,
 
             'designated_guardian_id' => $pet->designated_guardian_id,

@@ -139,6 +139,7 @@ class InsuranceController extends Controller
             'user_id' => $policy->user_id,
             'insurance_company_id' => $policy->insurance_company_id,
             'insurance_company_name' => $policy->insuranceCompany?->name,
+            'insurance_company_name_is' => $policy->insuranceCompany?->name_is,
             'types' => $policy->types->map(fn (InsuranceType $type) => $this->formatType($type))->values()->all(),
             'other_type_text' => $policy->other_type_text,
             'contact_preference' => $policy->contact_preference,
@@ -154,6 +155,7 @@ class InsuranceController extends Controller
         return [
             'id' => $company?->id,
             'name' => $company?->name,
+            'name_is' => $company?->name_is,
         ];
     }
 
@@ -162,6 +164,7 @@ class InsuranceController extends Controller
         return [
             'id' => $type->id,
             'name' => $type->name,
+            'name_is' => $type->name_is,
         ];
     }
 
