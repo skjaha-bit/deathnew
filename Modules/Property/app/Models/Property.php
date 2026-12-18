@@ -13,6 +13,7 @@ class Property extends Model
     protected $fillable = [
         'user_id',
         'property_type_id',
+        'property_type_other',
         'name',
         'location',
         'asset_registration_number',
@@ -35,6 +36,7 @@ class Property extends Model
         'has_will' => 'boolean',
         'has_loan_protection' => 'boolean',
         'loan_outstanding_balance' => 'integer',
+        'property_type_other' => 'encrypted',
         'name' => 'encrypted',
         'location' => 'encrypted',
         'asset_registration_number' => 'encrypted',

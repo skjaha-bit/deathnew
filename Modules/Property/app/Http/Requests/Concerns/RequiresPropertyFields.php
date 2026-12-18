@@ -3,10 +3,11 @@
 namespace Modules\Property\Http\Requests\Concerns;
 
 use Illuminate\Validation\Validator;
+use Modules\Property\Models\PropertyType;
 
 /**
- * Every property field is required except notes_text; the co-owner fields only when the
- * property is co-owned. Fields missing from the request fall back to the saved values,
+ * Every property field is required except notes_text and the optional loan section; the co-owner fields only when the
+ * property is co-owned, and property_type_other only when the property type is "Other". Fields missing from the request fall back to the saved values,
  * so a partial update is checked against what is already stored.
  */
 trait RequiresPropertyFields
@@ -20,18 +21,15 @@ trait RequiresPropertyFields
         'ownership' => 'Please select the ownership.',
         'deeds_location' => 'Please enter where the deeds are kept.',
         'has_will' => 'Please answer whether there is a will.',
-        'lender' => 'Please enter the lender.',
-        'loan_number' => 'Please enter the loan number.',
-        'loan_outstanding_balance' => 'Please enter the outstanding loan balance.',
-        'loan_type_id' => 'Please select a loan type.',
-        'insurance_company_id' => 'Please select an insurance company.',
-        'policy_number' => 'Please enter the policy number.',
-        'has_loan_protection' => 'Please answer whether there is loan protection.',
     ];
 
     private const CO_OWNER_FIELDS = [
         'co_owner_name' => 'Please enter the co-owner name.',
         'co_owner_contact' => 'Please enter the co-owner contact.',
+    ];
+
+    private const OTHER_TYPE_FIELDS = [
+        'property_type_other' => 'Please enter the property type.',
     ];
 
     /**
@@ -46,6 +44,10 @@ trait RequiresPropertyFields
 
         if ($value('ownership') === 'co_owned') {
             $required += self::CO_OWNER_FIELDS;
+        }
+
+        if (! $validator->errors()->has('property_type_id') && PropertyType::isOther($value('property_type_id'))) {
+            $required += self::OTHER_TYPE_FIELDS;
         }
 
         foreach ($required as $key => $message) {

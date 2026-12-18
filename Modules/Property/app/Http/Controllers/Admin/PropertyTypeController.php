@@ -18,9 +18,13 @@ class PropertyTypeController extends Controller
 
     protected array $extraFields = [
         'name_is' => ['nullable', 'string', 'max:255'],
+        'sort_order' => ['nullable', 'integer', 'min:0'],
     ];
 
     protected array $extraColumns = [
         'name_is' => 'Name (Icelandic)',
+        'sort_order' => 'Sort Order',
     ];
+
+    protected bool $sortable = true;
 }

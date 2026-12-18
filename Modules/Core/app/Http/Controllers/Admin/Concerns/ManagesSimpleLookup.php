@@ -19,6 +19,7 @@ use Modules\Core\Support\ValidationPatterns;
  *   protected string $routeName;         // e.g. 'admin.banks'
  *   protected array $extraFields = [];   // extra validation rules, e.g. ['email' => ['nullable','email']]
  *   protected array $extraColumns = [];  // extra table columns, e.g. ['email' => 'Email']
+ *   protected bool $sortable = false;    // table has a nullable sort_order column to list by (then id)
  */
 trait ManagesSimpleLookup
 {
@@ -26,6 +27,7 @@ trait ManagesSimpleLookup
     {
         $items = $this->model::query()
             ->when($request->filled('search'), fn ($q) => $q->where('name', 'like', '%'.$request->query('search').'%'))
+            ->when($this->sortable ?? false, fn ($q) => $q->orderByRaw('sort_order IS NULL')->orderBy('sort_order'))
             ->orderBy('id')
             ->paginate(20)
             ->withQueryString();

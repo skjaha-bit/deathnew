@@ -112,6 +112,7 @@ class PropertyController extends Controller
             'property_type_id' => $property->property_type_id,
             'property_type_name' => $property->propertyType?->name,
             'property_type_name_is' => $property->propertyType?->name_is,
+            'property_type_other' => $property->property_type_other,
             'name' => $property->name,
             'location' => $property->location,
             'asset_registration_number' => $property->asset_registration_number,

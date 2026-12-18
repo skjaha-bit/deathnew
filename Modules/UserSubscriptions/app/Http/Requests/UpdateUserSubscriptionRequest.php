@@ -28,7 +28,7 @@ class UpdateUserSubscriptionRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.regex' => 'The subscription name may only contain letters, digits, spaces, periods, commas, ampersands, apostrophes and hyphens.',
+            'name.regex' => 'The subscription name may only contain letters, digits, spaces, periods, commas, ampersands, apostrophes, parentheses, slashes and hyphens.',
             'subscription_type_id.required' => 'Please select the type of subscription.',
             'associated_email.required' => 'Please enter the associated email.',
             'amount.required' => 'Please enter a valid amount.',

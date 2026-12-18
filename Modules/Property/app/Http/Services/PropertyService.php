@@ -18,6 +18,7 @@ class PropertyService
 
     protected const FILLABLE_KEYS = [
         'property_type_id',
+        'property_type_other',
         'name',
         'location',
         'asset_registration_number',
@@ -49,7 +50,7 @@ class PropertyService
     {
         $property = Property::query()->create([
             'user_id' => $userId,
-            ...array_intersect_key($data, array_flip(self::FILLABLE_KEYS)),
+            ...$this->clearOtherTypeIfUnused(array_intersect_key($data, array_flip(self::FILLABLE_KEYS))),
         ]);
 
         return $property->fresh(self::WITH_RELATIONS);
@@ -57,9 +58,22 @@ class PropertyService
 
     public function update(Property $property, array $data): Property
     {
-        $property->update(array_intersect_key($data, array_flip(self::FILLABLE_KEYS)));
+        $property->update($this->clearOtherTypeIfUnused(array_intersect_key($data, array_flip(self::FILLABLE_KEYS))));
 
         return $property->fresh(self::WITH_RELATIONS);
+    }
+
+    /**
+     * The typed-in property type only applies to "Other": when the request sets any other
+     * type, drop it so a stale value is not kept.
+     */
+    private function clearOtherTypeIfUnused(array $data): array
+    {
+        if (array_key_exists('property_type_id', $data) && ! PropertyType::isOther($data['property_type_id'])) {
+            $data['property_type_other'] = null;
+        }
+
+        return $data;
     }
 
     public function delete(Property $property): bool
@@ -72,7 +86,11 @@ class PropertyService
      */
     public function propertyTypeOptions(): Collection
     {
-        return PropertyType::query()->where('is_active', true)->orderBy('id')->get(['id', 'name', 'name_is']);
+        return PropertyType::query()->where('is_active', true)
+            ->orderByRaw('sort_order IS NULL')
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get(['id', 'name', 'name_is']);
     }
 
     /**

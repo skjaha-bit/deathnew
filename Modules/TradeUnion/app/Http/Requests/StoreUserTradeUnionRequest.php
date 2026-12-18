@@ -40,7 +40,7 @@ class StoreUserTradeUnionRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'union_name.regex' => 'The union name may only contain letters, digits, spaces, periods, commas, ampersands, apostrophes, hyphens and parentheses.',
+            'union_name.regex' => 'The union name may only contain letters, digits, spaces, periods, commas, ampersands, apostrophes, parentheses, slashes and hyphens.',
             'from_year.regex' => 'The year must be a valid 4-digit year.',
             'to_year.regex' => 'The year must be a valid 4-digit year.',
             'department_contact.regex' => 'This field may only contain letters and spaces.',
