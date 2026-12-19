@@ -59,7 +59,6 @@ class UpdateLifetimeAchievementRequest extends FormRequest
     public function messages(): array
     {
         return [
-            '*.regex' => 'This field may not contain < or > characters.',
             'full_name.required' => 'Please enter your full name.',
             'date_of_birth.required' => 'Please enter your date of birth.',
             'place_of_birth.required' => 'Please enter your place of birth.',
@@ -71,6 +70,8 @@ class UpdateLifetimeAchievementRequest extends FormRequest
             'grandchildren.*.parent_name.regex' => "The grandchild's parent name may only contain letters, spaces, apostrophes, hyphens and periods.",
             'educations.*.year.regex' => 'The year must be a valid 4-digit year.',
             'resume.mimes' => 'The resume must be a pdf, doc or docx file.',
+            // Last: Laravel uses the first matching key, so this wildcard must not shadow the ones above.
+            '*.regex' => 'This field may not contain < or > characters.',
         ];
     }
 }

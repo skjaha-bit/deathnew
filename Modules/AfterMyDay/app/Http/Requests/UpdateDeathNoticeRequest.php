@@ -69,7 +69,6 @@ class UpdateDeathNoticeRequest extends FormRequest
     public function messages(): array
     {
         return [
-            '*.regex' => 'This field may not contain < or > characters.',
             'preference.required' => 'Please choose whether you want a death notice.',
             'obituary_media_preference.required_if' => 'Please enter where your obituary should appear.',
             'symbol.required_if' => 'Please select a religion symbol.',
@@ -82,6 +81,8 @@ class UpdateDeathNoticeRequest extends FormRequest
             'photo.mimes' => 'The photo must be a jpeg, jpg, png, gif or webp file.',
             'full_name.regex' => 'The name may only contain letters, spaces, apostrophes, hyphens and periods.',
             'relatives.*.name.regex' => 'The name may only contain letters, spaces, apostrophes, hyphens and periods.',
+            // Last: Laravel uses the first matching key, so this wildcard must not shadow the ones above.
+            '*.regex' => 'This field may not contain < or > characters.',
         ];
     }
 }

@@ -32,7 +32,8 @@ class UpdateFuneralRequest extends FormRequest
             'location' => $this->safeText(),
             'laying_place' => $this->safeText(),
             'clothing_request' => $this->safeText(),
-            'event_manager' => ['sometimes', 'nullable', 'string', 'max:255', 'regex:'.ValidationPatterns::NAME],
+            // A free-text request (e.g. "N/A", "Jón / Guðrún"), not strictly a person's name.
+            'event_manager' => $this->safeText(255),
             'guests' => $this->safeText(),
             'pallbearer_request' => $this->safeText(),
             'coffin_design' => $this->safeText(),
@@ -55,7 +56,6 @@ class UpdateFuneralRequest extends FormRequest
             'ceremony_type_id.required' => 'Please select a ceremony.',
             'arrangement_type_id.required' => 'Please select an arrangement.',
             'funeral_service_type_id.required' => 'Please select a funeral service.',
-            'event_manager.regex' => 'The event manager name may only contain letters, spaces, apostrophes, hyphens and periods.',
         ];
     }
 }
