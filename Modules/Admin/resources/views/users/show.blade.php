@@ -86,34 +86,6 @@
                     <a href="{{ route('admin.emergency-access.index') }}?user={{ $user->id }}" class="btn btn-sm btn-outline-warning">Request Emergency Access</a>
                 </div>
             @endif
-
-            <div class="card p-3 mb-3">
-                <h6 class="mb-3">Subscription &amp; billing</h6>
-                @if ($user->subscription)
-                    <dl class="row mb-0">
-                        <dt class="col-5">Plan</dt><dd class="col-7">{{ $user->subscription->plan?->name ?? '—' }}</dd>
-                        <dt class="col-5">Status</dt><dd class="col-7">{{ ucfirst($user->subscription->status) }}</dd>
-                    </dl>
-                @else
-                    <p class="text-muted mb-0 small">No subscription plan selected.</p>
-                @endif
-
-                @if ($user->userSubscriptions->isNotEmpty())
-                    <hr>
-                    <table class="table table-sm mb-0">
-                        <thead><tr><th>Type</th><th>Amount</th><th>Cycle</th></tr></thead>
-                        <tbody>
-                            @foreach ($user->userSubscriptions as $sub)
-                                <tr>
-                                    <td>{{ $sub->subscriptionType?->name ?? $sub->name }}</td>
-                                    <td>{{ $sub->amount }}</td>
-                                    <td>{{ $sub->billing_cycle ?? '—' }}</td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                @endif
-            </div>
         </div>
     </div>
 

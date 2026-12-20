@@ -28,7 +28,7 @@ class UserController extends Controller
 
     public function show(User $user, OverviewService $overviewService)
     {
-        $user->load(['roles', 'subscription.plan', 'userSubscriptions.subscriptionType']);
+        $user->load('roles');
 
         $overview = $overviewService->getSectionCompletion($user->id);
 
