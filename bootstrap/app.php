@@ -21,6 +21,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // Beneficiary tokens: view the parent's account read-only (see the middleware's docblock).
         $middleware->appendToGroup('api', \Modules\Auth\Http\Middleware\ActAsBeneficiaryParent::class);
 
+        // Admin console: log out after 2 minutes idle or when the last admin tab is closed.
+        $middleware->appendToGroup('web', \Modules\Admin\Http\Middleware\AdminSessionTimeout::class);
+
         $middleware->redirectGuestsTo('/admin/login');
     })
     ->withExceptions(function (Exceptions $exceptions): void {

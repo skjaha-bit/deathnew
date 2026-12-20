@@ -453,6 +453,92 @@
         }
     })();
 </script>
+
+{{-- Idle timeout: after 2 minutes without activity, log out and ask to log in again. --}}
+<div class="modal fade" id="idleLogoutModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="idleLogoutTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content p-2">
+            <div class="modal-body text-center">
+                <div class="mb-3"><i class="bi bi-clock-history" style="font-size: 2.5rem; color: var(--fy-teal-500);"></i></div>
+                <h5 class="mb-2" id="idleLogoutTitle">Session expired</h5>
+                <p class="text-muted mb-4">You have been inactive for 2 minutes, so you were logged out for security. Please log in again.</p>
+                <a href="{{ route('admin.login') }}" class="btn btn-primary px-4">Log in again</a>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    (function () {
+        const IDLE_LIMIT_MS = 2 * 60 * 1000;
+        const STORAGE_KEY = 'admin_last_activity';
+        const logoutUrl = @json(route('admin.logout'));
+        const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
+        let loggedOut = false;
+
+        // Shared across tabs, so activity in one admin tab keeps the others alive.
+        const markActive = () => { if (!loggedOut) localStorage.setItem(STORAGE_KEY, Date.now().toString()); };
+        const lastActive = () => parseInt(localStorage.getItem(STORAGE_KEY) || Date.now(), 10);
+
+        let throttle = 0;
+        ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'wheel'].forEach((evt) =>
+            window.addEventListener(evt, () => {
+                const now = Date.now();
+                if (now - throttle > 1000) { throttle = now; markActive(); }
+            }, { passive: true })
+        );
+
+        function expire() {
+            if (loggedOut) return;
+            loggedOut = true;
+            fetch(logoutUrl, {
+                method: 'POST',
+                headers: { 'X-CSRF-TOKEN': csrf, 'X-Requested-With': 'XMLHttpRequest' },
+                credentials: 'same-origin',
+            }).catch(() => {});
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('idleLogoutModal')).show();
+        }
+
+        function showExpired() {
+            if (loggedOut) return;
+            loggedOut = true;
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('idleLogoutModal')).show();
+        }
+
+        // Heartbeat: tells the server this tab is still open (cancels a pending "tab closed"
+        // logout) and whether the user was active since the last ping.
+        const pingUrl = @json(route('admin.session.ping'));
+        const closingUrl = @json(route('admin.session.closing'));
+        let lastPingAt = 0;
+        function ping() {
+            if (loggedOut) return;
+            const active = lastActive() > lastPingAt;
+            lastPingAt = Date.now();
+            fetch(pingUrl, {
+                method: 'POST',
+                headers: { 'X-CSRF-TOKEN': csrf, 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json', 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify({ active: active }),
+            }).then((res) => { if (res.status === 401 || res.status === 419) showExpired(); }).catch(() => {});
+        }
+
+        // When the tab/browser closes, tell the server. A reload or link click loads the
+        // next page (and pings) within seconds, which cancels it; a real close does not,
+        // so the session is ended on the server.
+        window.addEventListener('pagehide', () => {
+            if (loggedOut || !navigator.sendBeacon) return;
+            const data = new FormData();
+            data.append('_token', csrf);
+            navigator.sendBeacon(closingUrl, data);
+        });
+        window.addEventListener('pageshow', (e) => { if (e.persisted) ping(); });
+
+        markActive();
+        setTimeout(ping, 1500);
+        setInterval(ping, 10000);
+        // Compare timestamps (not a single setTimeout) so a sleeping laptop still expires correctly.
+        setInterval(() => { if (Date.now() - lastActive() >= IDLE_LIMIT_MS) expire(); }, 5000);
+    })();
+</script>
 @stack('scripts')
 </body>
 </html>

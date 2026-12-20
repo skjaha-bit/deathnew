@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Admin\Http\Controllers\ActivityLogController;
+use Modules\Admin\Http\Controllers\SessionController;
 use Modules\Admin\Http\Controllers\Auth\LoginController;
 use Modules\Admin\Http\Controllers\Auth\PasswordResetController;
 use Modules\Admin\Http\Controllers\AdminUserController;
@@ -26,6 +27,10 @@ Route::prefix('admin')->name('admin.')->middleware('web')->group(function () {
 
     Route::middleware(['auth', 'role:admin|super-admin|support-agent'])->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+
+        // Keep-alive / tab-closing signals from the admin layout (see AdminSessionTimeout).
+        Route::post('session/ping', [SessionController::class, 'ping'])->name('session.ping');
+        Route::post('session/closing', [SessionController::class, 'closing'])->name('session.closing');
 
         Route::middleware('permission:manage-users')->group(function () {
             Route::get('users', [UserController::class, 'index'])->name('users.index');
