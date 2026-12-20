@@ -33,8 +33,8 @@ class OverviewService
             'commercial_bank' => UserCommercialBank::query()->where('user_id', $userId)->exists(),
             'pension' => PensionEntry::query()->where('user_id', $userId)->exists(),
             'insurance' => InsurancePolicy::query()->where('user_id', $userId)->exists(),
-            'funeral' => Funeral::query()->where('user_id', $userId)->exists(),
-            'death_notice' => DeathNotice::query()->where('user_id', $userId)->exists(),
+            'funeral' => $this->singlePageFilled('funeral', $userId),
+            'death_notice' => $this->singlePageFilled('death_notice', $userId),
         ];
 
         $completedCount = count(array_filter($modules));
@@ -62,6 +62,7 @@ class OverviewService
     public function getSectionCompletion(int $userId): array
     {
         $has = fn (string $model) => $model::query()->where('user_id', $userId)->exists();
+        $filled = fn (string $section) => $this->singlePageFilled($section, $userId);
         $hasPension = fn (string $category) => PensionEntry::query()
             ->where('user_id', $userId)->where('category', $category)->exists();
 
@@ -76,7 +77,7 @@ class OverviewService
                 'Properties' => $has(Property::class),
                 'Insurance' => $has(InsurancePolicy::class),
                 'Union' => $has(UserTradeUnion::class),
-                'Inheritance Matters' => $has(InheritanceMatter::class),
+                'Inheritance Matters' => $filled('inheritance_matters'),
                 'Subscriptions' => $has(UserSubscription::class),
             ]],
             ['label' => 'Pension', 'icon' => 'bi-person-vcard', 'sections' => [
@@ -85,10 +86,10 @@ class OverviewService
             ]],
             ['label' => 'After My Day', 'icon' => 'bi-heart', 'sections' => [
                 'Memories' => $has(Memory::class),
-                'Death Notice' => $has(DeathNotice::class),
-                'Funeral' => $has(Funeral::class),
-                'Farewell Drink' => $has(FarewellDrink::class),
-                'Lifetime Achievement' => $has(LifetimeAchievement::class),
+                'Death Notice' => $filled('death_notice'),
+                'Funeral' => $filled('funeral'),
+                'Farewell Drink' => $filled('farewell_drink'),
+                'Lifetime Achievement' => $filled('lifetime_achievement'),
             ]],
         ];
 
@@ -108,5 +109,56 @@ class OverviewService
             'completed_count' => $completed,
             'total_count' => $total,
         ];
+    }
+
+    /**
+     * These pages keep one row per user, created as soon as the page is opened and kept
+     * (blanked) by "Clear all fields". So the row existing means nothing: the section only
+     * counts when a field the user fills in has a value, or a child row (agent, music...) exists.
+     * Columns with database defaults (alignment, layout) are left out on purpose.
+     */
+    private function singlePageFilled(string $section, int $userId): bool
+    {
+        [$model, $columns, $flags, $relations] = match ($section) {
+            'inheritance_matters' => [InheritanceMatter::class,
+                ['will_location', 'will_file_path', 'notes'],
+                ['will_exists'],
+                ['agents']],
+            'death_notice' => [DeathNotice::class,
+                ['preference', 'obituary_media_preference', 'symbol', 'photo_path', 'full_name', 'introduction',
+                    'job_title', 'home_address', 'date_of_birth', 'body_text', 'notice_image_path'],
+                [],
+                ['relatives']],
+            'funeral' => [Funeral::class,
+                ['ceremony_type_id', 'arrangement_type_id', 'other_ceremony_options', 'funeral_service_type_id',
+                    'other_thing', 'location', 'laying_place', 'clothing_request', 'event_manager', 'guests',
+                    'pallbearer_request', 'coffin_design', 'coffin_decorations_detail', 'charity_case',
+                    'another_thing', 'notes'],
+                ['coffin_decorations'],
+                ['music']],
+            'farewell_drink' => [FarewellDrink::class,
+                ['preference', 'location', 'guests', 'catering', 'arrangement', 'comments', 'other_wishes'],
+                [],
+                []],
+            'lifetime_achievement' => [LifetimeAchievement::class,
+                ['full_name', 'date_of_birth', 'place_of_birth', 'resume_path', 'personal_information', 'another_thing'],
+                [],
+                ['educations', 'spouses', 'children', 'grandchildren']],
+        };
+
+        return $model::query()
+            ->where('user_id', $userId)
+            ->where(function ($query) use ($columns, $flags, $relations) {
+                foreach ($columns as $column) {
+                    $query->orWhere(fn ($q) => $q->whereNotNull($column)->where($column, '!=', ''));
+                }
+                foreach ($flags as $flag) {
+                    $query->orWhere($flag, true);
+                }
+                foreach ($relations as $relation) {
+                    $query->orWhereHas($relation);
+                }
+            })
+            ->exists();
     }
 }
