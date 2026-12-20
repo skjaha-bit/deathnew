@@ -2,6 +2,7 @@
 
 namespace Modules\Overview\Http\Services;
 
+use Illuminate\Support\Str;
 use Modules\AfterMyDay\Models\DeathNotice;
 use Modules\AfterMyDay\Models\FarewellDrink;
 use Modules\AfterMyDay\Models\Funeral;
@@ -22,31 +23,50 @@ use Modules\UserSubscriptions\Models\UserSubscription;
 class OverviewService
 {
     /**
-     * A single "profile completion" dashboard: which sections the user has
-     * started, and an overall percentage across the app's modules.
+     * The app's Overview dashboard. The percentage counts all 16 sections of the
+     * navigation (the same numbers the admin sees), not just a few modules.
+     *
+     * `modules` keeps its original keys for older clients; `groups` has the full breakdown.
      */
     public function getDashboard(int $userId): array
     {
+        $completion = $this->getSectionCompletion($userId);
+
+        $section = [];
+        foreach ($completion['groups'] as $group) {
+            $section += $group['sections'];
+        }
+
         $modules = [
-            'relatives' => Relative::query()->where('user_id', $userId)->exists(),
-            'trade_union' => UserTradeUnion::query()->where('user_id', $userId)->exists(),
-            'commercial_bank' => UserCommercialBank::query()->where('user_id', $userId)->exists(),
-            'pension' => PensionEntry::query()->where('user_id', $userId)->exists(),
-            'insurance' => InsurancePolicy::query()->where('user_id', $userId)->exists(),
-            'funeral' => $this->singlePageFilled('funeral', $userId),
-            'death_notice' => $this->singlePageFilled('death_notice', $userId),
+            'relatives' => $section['My People'],
+            'trade_union' => $section['Union'],
+            'commercial_bank' => $section['Commercial Bank'],
+            'pension' => $section['Obligatory Savings'] || $section['Private Savings'],
+            'insurance' => $section['Insurance'],
+            'funeral' => $section['Funeral'],
+            'death_notice' => $section['Death Notice'],
         ];
 
-        $completedCount = count(array_filter($modules));
-        $totalCount = count($modules);
+        $groups = array_map(fn (array $group) => [
+            'key' => Str::slug($group['label'], '_'),
+            'label' => $group['label'],
+            'completed_count' => $group['completed'],
+            'total_count' => $group['total'],
+            'sections' => array_map(
+                fn (string $label, bool $completed) => ['key' => Str::slug($label, '_'), 'label' => $label, 'completed' => $completed],
+                array_keys($group['sections']),
+                $group['sections'],
+            ),
+        ], $completion['groups']);
 
         $subscription = Subscription::query()->where('user_id', $userId)->first();
 
         return [
             'modules' => $modules,
-            'completion_percent' => $totalCount > 0 ? (int) round(($completedCount / $totalCount) * 100) : 0,
-            'completed_count' => $completedCount,
-            'total_count' => $totalCount,
+            'groups' => $groups,
+            'completion_percent' => $completion['completion_percent'],
+            'completed_count' => $completion['completed_count'],
+            'total_count' => $completion['total_count'],
             'subscription' => $subscription ? [
                 'subscription_plan_id' => $subscription->subscription_plan_id,
                 'status' => $subscription->status,
