@@ -30,7 +30,7 @@ class UserController extends Controller
     {
         $user->load(['roles', 'subscription.plan', 'userSubscriptions.subscriptionType']);
 
-        $overview = $overviewService->getDashboard($user->id);
+        $overview = $overviewService->getSectionCompletion($user->id);
 
         return view('admin::users.show', compact('user', 'overview'));
     }

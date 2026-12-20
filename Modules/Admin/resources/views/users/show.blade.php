@@ -24,18 +24,31 @@
             </div>
 
             <div class="card p-3">
-                <h6 class="mb-3">Profile completion</h6>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="mb-0">Profile completion</h6>
+                    <span class="small text-muted">{{ $overview['completed_count'] }} / {{ $overview['total_count'] }} sections</span>
+                </div>
                 <div class="progress mb-3" style="height: 8px;">
                     <div class="progress-bar" style="width: {{ $overview['completion_percent'] }}%"></div>
                 </div>
-                <div class="row row-cols-2 g-2 small">
-                    @foreach ($overview['modules'] as $module => $done)
-                        <div class="col d-flex align-items-center gap-2">
-                            <i class="bi {{ $done ? 'bi-check-circle-fill text-success' : 'bi-circle text-muted' }}"></i>
-                            {{ ucwords(str_replace('_', ' ', $module)) }}
+                @foreach ($overview['groups'] as $group)
+                    <div class="{{ $loop->last ? '' : 'mb-3 pb-3 border-bottom' }}">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fw-semibold"><i class="bi {{ $group['icon'] }} me-2"></i>{{ $group['label'] }}</span>
+                            <span class="badge {{ $group['completed'] === $group['total'] ? 'bg-success' : 'bg-light text-muted border' }}">
+                                {{ $group['completed'] }}/{{ $group['total'] }}
+                            </span>
                         </div>
-                    @endforeach
-                </div>
+                        <div class="row row-cols-2 g-2 small ps-4">
+                            @foreach ($group['sections'] as $section => $done)
+                                <div class="col d-flex align-items-center gap-2">
+                                    <i class="bi {{ $done ? 'bi-check-circle-fill text-success' : 'bi-circle text-muted' }}"></i>
+                                    {{ $section }}
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                @endforeach
             </div>
         </div>
 
