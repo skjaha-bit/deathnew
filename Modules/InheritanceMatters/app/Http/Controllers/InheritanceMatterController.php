@@ -4,7 +4,6 @@ namespace Modules\InheritanceMatters\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
-use Modules\Core\Support\Kennitala;
 use Modules\Core\Traits\ApiResponse;
 use Modules\InheritanceMatters\Http\Requests\SaveInheritanceMatterRequest;
 use Modules\InheritanceMatters\Http\Services\InheritanceMatterService;
@@ -62,7 +61,7 @@ class InheritanceMatterController extends Controller
             'name' => $agent->name,
             'phone' => $agent->phone,
             'email' => $agent->email,
-            'social_security_number' => Kennitala::mask($agent->social_security_number),
+            'social_security_number' => $agent->social_security_number,
             'address' => $agent->address,
             'sort_order' => $agent->sort_order,
         ];

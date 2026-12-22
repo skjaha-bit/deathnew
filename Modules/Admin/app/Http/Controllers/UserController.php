@@ -12,7 +12,7 @@ class UserController extends Controller
 {
     protected const ADMIN_TIER_ROLES = ['super-admin', 'admin', 'support-agent'];
 
-    public function index(Request $request)
+    public function index(Request $request, OverviewService $overviewService)
     {
         $users = User::query()
             ->whereDoesntHave('roles', fn ($q) => $q->whereIn('name', self::ADMIN_TIER_ROLES))
@@ -23,7 +23,12 @@ class UserController extends Controller
             ->paginate(20)
             ->withQueryString();
 
-        return view('admin::users.index', compact('users'));
+        // Same numbers as the customer's detail page and the app's Overview.
+        $completion = $users->getCollection()->mapWithKeys(
+            fn (User $user) => [$user->id => $overviewService->getSectionCompletion($user->id)['completion_percent']]
+        );
+
+        return view('admin::users.index', compact('users', 'completion'));
     }
 
     public function show(User $user, OverviewService $overviewService)
