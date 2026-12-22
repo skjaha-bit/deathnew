@@ -4,6 +4,31 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 
+/*
+ * Self-heal modules_statuses.json. If it is missing, empty or not valid JSON (e.g. a deploy
+ * or upload cut it short), nwidart/laravel-modules crashes every request with
+ * "FileActivator::readJson(): Return value must be of type array, null returned".
+ * Rebuild it with every module in Modules/ enabled, keeping any valid existing entries.
+ */
+(function (string $basePath): void {
+    $file = $basePath.'/modules_statuses.json';
+    $raw = is_file($file) ? @file_get_contents($file) : false;
+    $current = is_string($raw) ? json_decode($raw, true) : null;
+
+    if (is_array($current) && $current !== []) {
+        return;
+    }
+
+    $statuses = [];
+    foreach (glob($basePath.'/Modules/*/module.json') ?: [] as $manifest) {
+        $statuses[basename(dirname($manifest))] = true;
+    }
+
+    if ($statuses !== []) {
+        @file_put_contents($file, json_encode($statuses, JSON_PRETTY_PRINT), LOCK_EX);
+    }
+})(dirname(__DIR__));
+
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
