@@ -41,7 +41,6 @@
                 <thead>
                     <tr>
                         <th>Customer</th>
-                        <th>Profile completion</th>
                         <th>Status</th>
                         <th>Plan</th>
                         <th>Registered</th>
@@ -64,15 +63,6 @@
                                     </div>
                                 </div>
                             </td>
-                            @php $percent = $completion[$user->id] ?? 0; @endphp
-                            <td style="min-width: 140px;">
-                                <div class="d-flex align-items-center gap-2">
-                                    <div class="progress flex-grow-1" style="height: 6px;">
-                                        <div class="progress-bar" style="width: {{ $percent }}%"></div>
-                                    </div>
-                                    <span class="small fw-semibold">{{ $percent }}%</span>
-                                </div>
-                            </td>
                             <td><span class="badge bg-{{ $user->status === 'active' ? 'success' : ($user->status === 'suspended' ? 'warning' : 'secondary') }}">{{ ucfirst($user->status) }}</span></td>
                             <td>{{ $user->subscription?->plan?->name ?? '—' }}</td>
                             <td class="text-muted">{{ $user->created_at->format('M j, Y') }}</td>
@@ -80,7 +70,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="text-center text-muted py-5">
+                            <td colspan="5" class="text-center text-muted py-5">
                                 <i class="bi bi-people d-block mb-2" style="font-size:1.6rem;opacity:.5"></i>
                                 No customers found.
                             </td>

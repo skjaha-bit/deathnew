@@ -5,6 +5,7 @@ namespace Modules\Auth\Support;
 use App\Models\User;
 use Modules\Auth\Models\UserEmail;
 use Modules\Auth\Models\UserPhone;
+use Modules\Core\Support\Kennitala;
 
 /** The JSON shape of a user's profile, shared by the customer and beneficiary APIs. */
 class UserPresenter
@@ -17,7 +18,7 @@ class UserPresenter
             'email' => $user->email,
             'phone_code' => $user->phone_code,
             'phone_number' => $user->phone_number,
-            'kennitala' => $user->kennitala,
+            'kennitala' => Kennitala::mask($user->kennitala),
             'avatar' => $user->avatar ? asset('storage/'.$user->avatar) : null,
             'status' => $user->status,
             'deceased' => $user->status === User::STATUS_DECEASED,
