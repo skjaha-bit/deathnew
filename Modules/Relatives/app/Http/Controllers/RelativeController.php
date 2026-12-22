@@ -2,7 +2,6 @@
 
 namespace Modules\Relatives\Http\Controllers;
 
-use Modules\Core\Support\Kennitala;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Modules\Auth\Exceptions\NationalRegistryUnavailableException;
@@ -108,7 +107,7 @@ class RelativeController extends Controller
             'id' => $r->id,
             'user_id' => $r->user_id,
             'name' => $r->name,
-            'kennitala' => Kennitala::mask($r->kennitala),
+            'kennitala' => $r->kennitala,
             'relation' => $r->relation,
             'emails' => $r->emails->pluck('email')->values(),
             'phones' => $r->phones->map(fn ($p) => [

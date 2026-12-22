@@ -17,7 +17,6 @@ use Modules\Auth\Exceptions\NationalRegistryUnavailableException;
 use Modules\Auth\Models\UserEmail;
 use Modules\Auth\Models\UserPhone;
 use Modules\Auth\Support\RegistrationToken;
-use Modules\Core\Support\Kennitala;
 
 class AuthService
 {
@@ -109,7 +108,7 @@ class AuthService
 
         return [
             'person' => array_merge($person, [
-                'kennitala' => Kennitala::mask($person['kennitala'] ?? null),
+                'kennitala' => $person['kennitala'] ?? null,
                 'email' => $person['email'] ?? $identity['email'],
                 'phone' => $identity['phone_number'],
                 'phone_code' => $phoneCode,
