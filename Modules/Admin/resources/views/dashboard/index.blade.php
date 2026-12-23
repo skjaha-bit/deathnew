@@ -4,25 +4,19 @@
 
 @section('content')
     <div class="row g-3 mb-4">
-        <div class="col-md-3">
+        <div class="col-md-4">
             <div class="card stat-card p-3">
                 <div class="text-muted small">Total Users</div>
                 <div class="stat-value">{{ number_format($stats['total_users']) }}</div>
             </div>
         </div>
-        <div class="col-md-3">
+        <div class="col-md-4">
             <div class="card stat-card p-3">
                 <div class="text-muted small">Active Users</div>
                 <div class="stat-value">{{ number_format($stats['active_users']) }}</div>
             </div>
         </div>
-        <div class="col-md-3">
-            <div class="card stat-card p-3">
-                <div class="text-muted small">Pending Relative Invites</div>
-                <div class="stat-value">{{ number_format($stats['pending_relative_invites']) }}</div>
-            </div>
-        </div>
-        <div class="col-md-3">
+        <div class="col-md-4">
             <div class="card stat-card p-3">
                 <div class="text-muted small">Active Subscriptions</div>
                 <div class="stat-value">{{ number_format($stats['active_subscriptions']) }}</div>
